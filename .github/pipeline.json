@@ -1,7 +1,7 @@
 {
   "version": "package.json",
   "setup": "npm ci --ignore-scripts",
-  "check": ["npm run lint", "npm run check:package", "node scripts/check-maps.mjs"],
+  "check": ["npm run lint", "npm run check:package"],
   "test": {
     "run": "npm test",
     "on": [

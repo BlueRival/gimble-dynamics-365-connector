@@ -45,7 +45,8 @@
     "format": "prettier --write .",
     "files": "git ls-files -z --cached --others --exclude-standard",
     "lint": "prettier --check . && oxlint && npm run -s files | node scripts/check-suppressions.mjs && npm run typecheck && npm run -s files | node scripts/check-ascii.mjs",
-    "check:package": "npm run build && publint && attw --pack .",
+    "check:package": "npm run build && publint && attw --pack . && npm run -s check:maps",
+    "check:maps": "npm pack --dry-run --json --ignore-scripts | node scripts/check-maps.mjs",
     "metrics": "npm test && npm pack --dry-run --json > coverage/pack.json && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && node .github/scripts/metrics.mts write",
     "prepack": "npm run build",
     "prepare": "git config core.hooksPath .githooks || true"
