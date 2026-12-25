@@ -1,0 +1,56 @@
+{
+  "version": "package.json",
+  "setup": "npm ci --ignore-scripts",
+  "check": ["npm run lint", "npm run check:package", "node scripts/check-maps.mjs"],
+  "test": {
+    "run": "npm test",
+    "on": [
+      {
+        "node": "26",
+        "run": "npm test && npm pack --dry-run --json > coverage/pack.json && node .github/scripts/metrics.mts check"
+      },
+      {
+        "node": "26.0.0"
+      },
+      {
+        "node": "24"
+      },
+      {
+        "node": "24.0.0"
+      },
+      {
+        "node": "22"
+      },
+      {
+        "node": "22.12.0"
+      }
+    ]
+  },
+  "coverage": "coverage/lcov.info",
+  "build": {
+    "run": "npm pack",
+    "files": "gimble-dynamics-365-*.tgz"
+  },
+  "real": [
+    {
+      "name": "Real run",
+      "run": "sh test/real/run.sh gimble-dynamics-365-*.tgz",
+      "on": [
+        {
+          "node": "26"
+        },
+        {
+          "node": "24"
+        },
+        {
+          "node": "22.12.0"
+        }
+      ]
+    }
+  ],
+  "publish": ["npm", "github-release"],
+  "codeql": ["javascript-typescript"],
+  "outside": ["sonarcloud", "socket"],
+  "testTimeMinutes": 6,
+  "releaseTimeMinutes": 6
+}

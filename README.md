@@ -1,12 +1,22 @@
 # @gimble/dynamics-365
 
-The Dynamics 365 Sales connector for Gimble. Gimble puts one interface in front of many CRM systems; this package is the
-only code that knows Microsoft's Dataverse Web API, which Dynamics 365 Sales is built on.
+<img src="https://bluerival.com/oss/gimble/_assets/_mascot/icon_center_300.png" alt="The gimble gibbon" width="180" align="right">
+
+[![Release](https://github.com/BlueRival/gimble-dynamics-365-connector/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/gimble-dynamics-365-connector/actions/workflows/release.yml)
+[![codecov](https://codecov.io/gh/BlueRival/gimble-dynamics-365-connector/branch/main/graph/badge.svg)](https://codecov.io/gh/BlueRival/gimble-dynamics-365-connector)
+[![Quality Gate Status](https://sonarqube.us/api/project_badges/measure?project=BlueRival_gimble-dynamics-365-connector&metric=alert_status)](https://sonarqube.us/summary/new_code?id=BlueRival_gimble-dynamics-365-connector)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/gimble-dynamics-365-connector/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/gimble-dynamics-365-connector)
+[![Socket Badge](https://badge.socket.dev/npm/package/@gimble/dynamics-365)](https://badge.socket.dev/npm/package/@gimble/dynamics-365)
+
+**The Dynamics 365 Sales connector of [gimble](https://github.com/BlueRival/gimble), which puts one interface in front of many CRM systems.**
+
+[Documentation](https://bluerival.com/oss/gimble/dynamics-365) &middot; [Change log](https://github.com/BlueRival/gimble-dynamics-365-connector/blob/main/CHANGELOG.md)
+
+<br clear="right">
 
 ## Status
 
-In development and not published. It is built from Microsoft's documentation, and will be published once it passes the
-connector checks against a Dynamics 365 Sales test environment.
+An early preview at version 0.0.x: the interface will change. It is built from the vendor's API documentation, and **not yet tested against a real Dynamics 365 Sales environment**.
 
 ## Setup
 
@@ -18,8 +28,6 @@ for the US government and China are not supported.
 ```sh
 npm install @gimble/server @gimble/dynamics-365
 ```
-
-The package is not on npm yet (see Status).
 
 ### 2. Register an application
 
