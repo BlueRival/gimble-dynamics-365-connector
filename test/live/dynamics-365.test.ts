@@ -27,5 +27,5 @@ test('the live suite passes against the sandbox', async () => {
     ...fixtures,
     ...(address === '' ? {} : { receiver: await webhookReceiver({ address, port: 8766 }) }),
   });
-  expect(report).toMatchObject({ ok: true, live: { passed: true } });
+  expect(report).toMatchObject({ ok: true, live: { passed: true, problems: [] } });
 });
