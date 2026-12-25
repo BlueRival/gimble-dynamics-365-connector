@@ -1,12 +1,11 @@
-// Fails when a file tracked by git, or added and not yet ignored, holds a character outside ASCII.
-import { execFileSync } from 'node:child_process';
+// Fails when a file of the list it is given holds a character outside ASCII. `npm run lint` gives it the files
+// tracked by git, and those added and not yet ignored, each with a zero character after it.
 import { readFileSync } from 'node:fs';
 import { filesToCheck, nonAscii } from './ascii.mjs';
 
-const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
-  encoding: 'utf8',
-});
-const files = filesToCheck(listed);
+const files = filesToCheck(readFileSync(0, 'utf8'));
+// A list that could not be made must not pass as a repository without faults.
+if (files.length === 0) throw new Error('The list of files to check is empty.');
 let failures = 0;
 for (const file of files) {
   const bytes = readFileSync(file);
