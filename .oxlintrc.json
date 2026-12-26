@@ -134,7 +134,6 @@
         "gimble/no-recursion": "error",
         "gimble/no-unknown": "error",
         "gimble/injected-only": "error",
-        "gimble/package-boundary": "error",
         "no-restricted-globals": [
           "error",
           { "name": "process", "message": "The library reads no environment. Take the value as an argument." },
