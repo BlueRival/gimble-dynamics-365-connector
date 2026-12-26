@@ -3,7 +3,6 @@ import { maxLineLength } from './max-line-length.mjs';
 import { noRecursion } from './no-recursion.mjs';
 import { noUnknown } from './no-unknown.mjs';
 import { noVendorName } from './no-vendor-name.mjs';
-import { packageBoundary } from './package-boundary.mjs';
 
 export default {
   meta: { name: 'gimble' },
@@ -13,6 +12,5 @@ export default {
     'no-recursion': noRecursion,
     'no-unknown': noUnknown,
     'no-vendor-name': noVendorName,
-    'package-boundary': packageBoundary,
   },
 };
