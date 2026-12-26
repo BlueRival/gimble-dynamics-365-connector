@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.4 - 2026-12-26
+
+- Internal: the live test keeps its connection for later runs.
+
 ## 0.0.3 - 2026-12-26
 
 - Internal: the install test installs exactly what the lock file names.
