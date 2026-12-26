@@ -1,0 +1,103 @@
+# Decisions about Dynamics 365 Sales
+
+What this connector does where Dynamics 365 Sales leaves a choice, and what is not settled yet. "The contract", "the spec" and section
+numbers without a file name mean the documents in https://github.com/BlueRival/gimble/tree/main/.agents.
+
+- Notes: `vendors/dynamics-365.md`.
+- API: the Dataverse Web API (OData 4.0), version `v9.2` pinned in one constant. `apiBase` is
+  `https://<org>.api.<region>.dynamics.com/api/data/v9.2`. Every request sends `Accept: application/json`,
+  `OData-MaxVersion: 4.0` and `OData-Version: 4.0`.
+- Auth: `authorization_code` through Microsoft Entra ID (v2.0 endpoints at `login.microsoftonline.com`, authority
+  `organizations`), as a confidential client with a client secret. `pkce: true` (S256; Entra recommends it for every
+  client). Scopes: `<environment URL>/user_impersonation`, `offline_access`, `openid`. Access tokens last 60 to 90
+  minutes. Refresh tokens last 90 days and are replaced on every use (`refreshTokenRotation: 'every_refresh'`).
+  There is no revoke endpoint, so `revoke` is absent. Client credentials (an application user) come later with that
+  grant type (roadmap).
+- Environment: one access token reaches one environment, and the scope must name it before sign-in. It is a setup
+  input, `environmentUrl` (connector contract section 3). The connector accepts only
+  `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it. Finding a user's
+  environments through the Global Discovery Service comes later: the scope it needs and whether one refresh token
+  serves several environments are unsettled.
+- Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI`. `credentials.attributes` holds
+  `environmentUrl`, from which the API address is made.
+- allowedHosts: `login.microsoftonline.com` and `*.dynamics.com`. Sovereign clouds (US government, China, the
+  `microsoftdynamics.*` hosts) are not in version 1.
+- Objects:
+  - user: `systemusers`, read only. `isdisabled` sets `active`. Application users (`applicationid` set) are left out.
+  - company: `accounts`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
+    written with `parentcustomerid_account@odata.bind`.
+  - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, company and deal ids come from
+    `parentcontactid`, `parentaccountid` and `qualifyingopportunityid`. A disqualified lead is archived. The required
+    `subject` of a new lead is its company name, else its own name, unless `customFields` gives it.
+  - lead convert: declared, the `QualifyLead` action (`CreateAccount`, `CreateContact`, `CreateOpportunity` from
+    `create` and `deal`). An `existing` contact or company is first set on the lead. The name, stage, close date and
+    owner of the deal, and the owner of the new contact and company, are written after the action, with `partial` on
+    failure.
+  - deal: `opportunities`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
+    `estimatedclosedate`; `companyId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
+    `statecode` (Open, Won, Lost).
+  - pipeline: each business process flow on opportunities, or on leads with stages for opportunities, is one pipeline;
+    one that is not in use is archived. Its process stages are the stages, by `stagecategory` (the docs state no
+    order). Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. The pipeline `default`
+    (`open`, `won:default`, `lost:default`) holds the deals in no flow. The default pipeline is the active opportunity
+    flow with the lowest `processorder`. Stages have no probability (`closeprobability` belongs to the deal).
+  - deal stage: read from the table of each flow, whose row for the deal holds `activestageid`; a running row counts
+    before a finished one, then the one changed last. This costs three requests for each page of deals and one more for
+    each flow, so a page holds at most 200 deals. A move goes through `RetrieveActivePath` and one `PATCH` of that row
+    for each stage. A won stage calls `WinOpportunity`, a lost stage `LoseOpportunity` with the default lost status
+    (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor: moving
+    one is `unsupported` in version 1.
+  - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only. note:
+    `annotations`, linked by `objectid`; attachment content is not read in version 1 (files come later).
+  - activity links: one record, through `regardingobjectid_<table>_<activity>`. For calls and meetings, the contact
+    parties also fill the contact links on reading.
+  - task: `due` is an instant (`scheduledend`). A state cannot be set on create, so a task that starts done is created
+    and then closed, with `partial` on failure. call: created open, since a completed one is read only; `at` is
+    `scheduledstart`, else `actualstart`. meeting: attendees are written on create only, as records.
+- Sync: `list` filters `modifiedon` at or after `modifiedSince`, ordered by `modifiedon` and the primary key, with
+  `Prefer: odata.maxpagesize` (at most 5,000). Pages follow `@odata.nextLink` unchanged; the cursor holds it.
+  `modifiedSince: reliable` (inferred: a plain filter on a system column; the docs give no sync recipe).
+- Deletes: not declared in version 1. The vendor reports deletes only through change tracking, which works from a
+  delta token, not from a time, and only on tables where an admin turned it on. A token-based delete feed is a
+  contract change for later (roadmap). Merged accounts, contacts and leads are deactivated with `masterid` set, so
+  they arrive through `list` as updates; `masterid` goes into `customFields`.
+- Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`; on `telephone1`, `telephone2` and
+  `mobilephone`; on `name` of companies and deals; on `internalemailaddress` of users; and `contains` on `websiteurl`, from which
+  only companies of exactly the domain are kept. `searchConsistency: immediate` (inferred: the filter reads the record store).
+- Concurrency: `optimisticConcurrency: true`. `version` is the record's `@odata.etag`; `expectedVersion` is sent as
+  `If-Match`, and `412` with `ConcurrencyVersionMismatch` is `conflict`. Clearing a field sends `null`.
+- Duplicates: the vendor suppresses duplicate detection on API writes by default. The connector keeps that default,
+  so the vendor never returns `duplicate` unless a later option turns detection on.
+- Custom fields: `EntityDefinitions(LogicalName=...)/Attributes`, custom ones where `IsCustomAttribute` is true. The
+  key is the column's logical name (it carries the publisher prefix, for example `new_`). Type mapping: `String`
+  text (email, phone or url when `FormatName` says so); `Memo` textarea; `Integer`, `BigInt`, `Decimal`,
+  `Double` number; `Money` money; `Boolean` boolean; `DateTime` date when its behavior is date only, otherwise
+  datetime; `Picklist` enum and `MultiSelectPicklist` multi_enum, with the option's integer value as the key;
+  `Lookup` and `Customer` reference, or user when a lookup points only to users; `Owner` user; `Status` enum; every
+  other type unsupported. A lookup with several tables, or a table outside the unified model, is read only. Lookups are written with the
+  navigation property named in the relationship metadata.
+- Money: every record carries `transactioncurrencyid`; a read expands its `isocurrencycode`. Writes with a currency set `transactioncurrencyid` from that
+  table; an unknown code is `validation_failed`.
+- Limits: the vendor counts per user and per web server, over a 5-minute sliding window: 6,000 requests, 20 minutes
+  of execution time, and 52 at once. Defaults: `rate` 6,000 per 300 seconds per grant and `concurrency` 50 per grant
+  (one grant is one user). Execution time is not counted; its `429` is handled like any other. The 24-hour
+  entitlement (40,000 requests per licensed user) is not enforced by the vendor today, so there is no `daily_quota`
+  rule; a note says so.
+- Errors: `{ error: { code, message } }` with a hex code. `400` is `validation_failed`, `401` is `auth_required`
+  after one refresh, `403` is `permission_denied`, `404` is `not_found`, `405` is `rejected`, `412` is
+  `conflict` (or `duplicate` with `DuplicateRecord`), `413` is `validation_failed`, `429` is `rate_limited` with
+  `Retry-After` in seconds, `503` is `unavailable`. A `500` with code `0x80040333` is `duplicate`.
+- Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
+  (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
+  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; the order of a
+  flow's stages; the address of `RetrieveActivePath` and the order of its answer; the link column of the vendor's own
+  flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
+  to one table; which status a duplicate returns (412 or 500), and a change of a closed record.
+
+- Changes: proof `watch`, with one service endpoint of the kind webhook for each watch and one asynchronous step for each
+  table and message (`Create`, `Update`, `Delete`; a user has no delete). The secret of the watch is the webhook key,
+  which comes back as `code` in the address. A step needs the id of its message and message filter, so `start` reads those
+  first. Deleting the endpoint deletes its steps. Pipelines have no changes, and a merge arrives as an update.
+- Unsettled for changes: whether the address keeps its own query next to `code`; which other columns a service endpoint
+  and a step need; whether a filter on `primaryobjecttypecode` takes the logical name; which security role may register
+  them (Microsoft's pages for the two tables do not say); whether moving a deal in its flow sends an update of the deal.

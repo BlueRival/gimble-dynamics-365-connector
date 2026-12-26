@@ -1,17 +1,15 @@
 {
   "name": "@gimble/dynamics-365",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.0.1",
   "type": "module",
   "description": "The Dynamics 365 Sales connector for Gimble.",
   "homepage": "https://bluerival.com/oss/gimble/dynamics-365",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BlueRival/gimble.git",
-    "directory": "packages/dynamics-365"
+    "url": "git+https://github.com/BlueRival/gimble-dynamics-365-connector.git"
   },
   "bugs": {
-    "url": "https://github.com/BlueRival/gimble/issues"
+    "url": "https://github.com/BlueRival/gimble-dynamics-365-connector/issues"
   },
   "license": "MIT",
   "author": "BlueRival Software",
@@ -40,12 +38,39 @@
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../../scripts/mark-commonjs.mjs",
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/mark-commonjs.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:live": "vitest run --root ../.. --config vitest.live.config.mts packages/dynamics-365/test/live"
+    "test": "vitest run --coverage",
+    "test:live": "vitest run --config vitest.live.config.mts",
+    "format": "prettier --write .",
+    "files": "git ls-files -z --cached --others --exclude-standard",
+    "lint": "prettier --check . && oxlint && npm run -s files | node scripts/check-suppressions.mjs && npm run typecheck && npm run -s files | node scripts/check-ascii.mjs",
+    "check:package": "npm run build && publint && attw --pack . && npm run -s check:maps",
+    "check:maps": "npm pack --dry-run --json --ignore-scripts | node scripts/check-maps.mjs",
+    "metrics": "npm test && npm pack --dry-run --json > coverage/pack.json && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && node .github/scripts/metrics.mts write",
+    "prepack": "npm run build",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
-    "@gimble/server": "^0.0.166",
     "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@gimble/server": ">=0.0.166 <0.1.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@gimble/server": "0.0.166",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fast-check": "^5.0.1",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "3.10.3",
+    "publint": "^0.3.25",
+    "typescript": "~7.1.2",
+    "vitest": "^5.1.2"
   }
 }

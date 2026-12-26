@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+dist/
+test/fixtures/
+site/
+# Written by the release bot only.
+CHANGELOG.md
