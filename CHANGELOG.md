@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.7 - 2026-12-27
+
+- Internal: the live test is removed. Every test runs against mocked answers.
+
 ## 0.0.6 - 2026-12-27
 
 - Internal: coverage has a floor of 90 percent of each kind, and the number of tests is no longer recorded.
