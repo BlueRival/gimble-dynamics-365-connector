@@ -87,6 +87,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   after one refresh, `403` is `permission_denied`, `404` is `not_found`, `405` is `rejected`, `412` is
   `conflict` (or `duplicate` with `DuplicateRecord`), `413` is `validation_failed`, `429` is `rate_limited` with
   `Retry-After` in seconds, `503` is `unavailable`. A `500` with code `0x80040333` is `duplicate`.
+- Many columns: an address has at most 32,768 characters. When the names of the columns take more than 28,000, a list and
+  a get send no `$select`, and the answer then holds every column (stated in the docs, not seen against an environment).
 - Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
   (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
   and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; the order of a
