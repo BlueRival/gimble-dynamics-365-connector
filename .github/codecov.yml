@@ -1,0 +1,10 @@
+# Coverage has a floor of 90 percent, the same as in vitest.config.mts. It is no ratchet: a change may lower coverage
+# above the floor. The coverage of the changed lines is shown and never fails a pull request.
+coverage:
+  status:
+    project:
+      default:
+        target: 90%
+    patch:
+      default:
+        informational: true

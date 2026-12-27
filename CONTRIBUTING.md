@@ -15,9 +15,9 @@ Use the Node.js version in `.nvmrc`, then run `npm ci`.
 | `npm run build`         | Compiles `src` into `dist`: ES modules, CommonJS and type declarations.                                     |
 | `npm run format`        | Formats every file with Prettier.                                                                           |
 | `npm run lint`          | Checks the format, the code rules and the types.                                                            |
-| `npm test`              | Runs the unit and contract tests. Fails when coverage drops below `.github/metrics.json`.                   |
+| `npm test`              | Runs the unit and contract tests. Fails when coverage is below 90 percent.                                  |
 | `npm run check:package` | Builds the package and checks what a user of it gets.                                                       |
-| `npm run metrics`       | Runs the tests and records coverage, tests and package size in `.github/metrics.json`.                      |
+| `npm run metrics`       | Runs the tests and records coverage, test time and package size in `.github/metrics.json`.                  |
 | `npm run test:live`     | Runs the live tests against a Dynamics 365 Sales test account, with credentials from environment variables. |
 
 - Write the test first and see it fail.

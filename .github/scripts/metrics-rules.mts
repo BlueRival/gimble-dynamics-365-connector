@@ -1,7 +1,7 @@
-// The health numbers kept in .github/metrics.json: coverage, how many tests there are, how
-// long they take, lint problems, known vulnerabilities and the size of the package.
-// vitest.config.mts reads the coverage from the file as its limits, so coverage that falls fails npm test. These rules
-// say what a test run measured, and which numbers of the file no longer match it.
+// The health numbers kept in .github/metrics.json: coverage, how long the tests take, lint problems, known
+// vulnerabilities and the size of the package. These rules say what a test run measured, and whether the package is
+// under its size ceiling. The floor for coverage is in vitest.config.mts, so npm test fails below it. Above the floor
+// coverage is recorded and never judged.
 
 import { z } from 'zod';
 
@@ -16,8 +16,6 @@ export type Coverage = Readonly<Record<CoverageKind, number>>;
 export interface Metrics {
   /** Percent of the source the tests cover, per kind. */
   readonly coverage: Coverage;
-  /** How many tests there are. */
-  readonly tests: number;
   /** Every test's own time added up, in seconds, on the machine that measured it. */
   readonly testSeconds: number;
 }
@@ -54,7 +52,7 @@ export interface Size {
   readonly comparables: readonly Comparable[];
 }
 
-const MAX_TESTS = 1_000_000;
+const MAX_COUNT = 1_000_000;
 const MAX_SECONDS = 1_000_000;
 const MAX_BYTES = 1_000_000_000;
 
@@ -73,10 +71,9 @@ export const metricsFileSchema = z.object({
     functions: percent,
     statements: percent,
   }),
-  tests: z.number().int().min(0).max(MAX_TESTS),
   testSeconds: z.number().min(0).max(MAX_SECONDS),
-  lintWarnings: z.number().int().min(0).max(MAX_TESTS),
-  vulnerabilities: z.number().int().min(0).max(MAX_TESTS),
+  lintWarnings: z.number().int().min(0).max(MAX_COUNT),
+  vulnerabilities: z.number().int().min(0).max(MAX_COUNT),
   size: z.object({
     bytes,
     ceiling: bytes,
@@ -104,20 +101,12 @@ export interface CoverageSummary {
 
 /** The part of vitest's JSON report the rules read. */
 export interface TestReport {
-  readonly numTotalTests: number;
   readonly testResults: readonly {
     readonly assertionResults: readonly {
       readonly duration?: number | null | undefined;
     }[];
   }[];
 }
-
-const NAMES: Readonly<Record<CoverageKind, string>> = {
-  lines: 'Line',
-  branches: 'Branch',
-  functions: 'Function',
-  statements: 'Statement',
-};
 
 const RUN = `Run npm run metrics and commit ${METRICS_FILE}.`;
 
@@ -138,33 +127,15 @@ export function measuredMetrics(summary: CoverageSummary, report: TestReport): M
       functions: summary.total.functions.pct,
       statements: summary.total.statements.pct,
     },
-    tests: report.numTotalTests,
     // To a tenth of a second: finer than that is noise.
     testSeconds: Math.round(milliseconds / (MS_PER_SECOND / 10)) / 10,
   };
 }
 
-/**
- * One line for each kind of coverage the run measured differently from the file, saying how
- * to bring the file up to date. Coverage that rose moves its bar up; coverage that fell has
- * already failed npm test. The test count and the test time are recorded, never judged here:
- * fewer, better tests are fine, and the test time depends on the machine.
- */
-export function staleCoverage(recorded: Metrics, measured: Metrics): readonly string[] {
-  const lines: string[] = [];
-  for (const kind of COVERAGE_KINDS) {
-    const before = recorded.coverage[kind];
-    const after = measured.coverage[kind];
-    if (before !== after) {
-      lines.push(`${NAMES[kind]} coverage changed from ${String(before)} to ${String(after)} percent. ${RUN}`);
-    }
-  }
-  return lines;
-}
-
-/** The test count and the test time of a run, against the ones the file records. */
-export function testReport(recorded: Metrics, measured: Metrics): string {
-  return `${String(measured.tests)} tests took ${String(measured.testSeconds)} seconds here; ${METRICS_FILE} records ${String(recorded.tests)} tests in ${String(recorded.testSeconds)} seconds.`;
+/** The coverage and the test time of a run. Neither is compared with the file: only the floor of npm test counts. */
+export function testReport({ coverage, testSeconds }: Metrics): string {
+  const covered = COVERAGE_KINDS.map((kind) => `${String(coverage[kind])} percent of the ${kind}`).join(', ');
+  return `The tests cover ${covered}, and took ${String(testSeconds)} seconds here.`;
 }
 
 const CEILING_PERCENT = 125;

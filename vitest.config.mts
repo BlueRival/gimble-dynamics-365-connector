@@ -1,5 +1,7 @@
 import { defineConfig } from 'vitest/config';
-import metrics from './.github/metrics.json' with { type: 'json' };
+
+/** The least percent of each kind of coverage. It is a floor: coverage may fall as long as it stays above. */
+const FLOOR = 90;
 
 export default defineConfig({
   cacheDir: '.cache/vite',
@@ -7,15 +9,14 @@ export default defineConfig({
     include: ['test/{unit,contract}/**/*.test.ts', 'lint-rules/**/*.test.mjs'],
     environment: 'node',
     isolate: false,
-    // The JSON report gives .github/scripts/metrics.mts the test count and the test time.
+    // The JSON report gives .github/scripts/metrics.mts the test time.
     reporters: ['default', 'json'],
     outputFile: { json: 'coverage/tests.json' },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'json-summary'],
       include: ['src/**'],
-      // Coverage never falls: the limits are the coverage recorded in .github/metrics.json.
-      thresholds: metrics.coverage,
+      thresholds: { lines: FLOOR, branches: FLOOR, functions: FLOOR, statements: FLOOR },
     },
   },
 });

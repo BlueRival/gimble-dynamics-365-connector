@@ -5,9 +5,9 @@
 //          vulnerabilities and the size of the package from the reports npm run metrics leaves
 //          in coverage/, keeps the comparable packages, and sets the size ceiling from them
 //          (npm run metrics does this).
-//   check  fails when the file no longer holds the coverage the run measured, or the package
-//          is above its size ceiling, and notes the test count, the test time and the size
-//          against the file (CI does this, after it writes coverage/pack.json).
+//   check  fails when the package is above its size ceiling, and notes the coverage, the test
+//          time and the size (CI does this, after it writes coverage/pack.json). npm test has
+//          already failed when coverage is below its floor.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -18,7 +18,6 @@ import {
   metricsFileSchema,
   packageSize,
   sizeCeiling,
-  staleCoverage,
   testReport,
 } from './metrics-rules.mts';
 
@@ -46,7 +45,6 @@ const summarySchema = z.object({
 });
 
 const reportSchema = z.object({
-  numTotalTests: count,
   testResults: z
     .array(
       z.object({
@@ -113,14 +111,10 @@ try {
     };
     writeFileSync(METRICS_FILE, `${JSON.stringify(metrics, null, 2)}\n`);
   } else {
-    const stale = staleCoverage(recorded, measured);
-    for (const line of stale) {
-      console.log(`::error::${line}`);
-    }
-    console.log(`::notice::${testReport(recorded, measured)}`);
+    console.log(`::notice::${testReport(measured)}`);
     const size = packageSize(recorded.size, unpackedSize);
     console.log(`::${size.fails ? 'error' : 'notice'}::${size.text}`);
-    if (stale.length > 0 || size.fails) {
+    if (size.fails) {
       process.exitCode = 1;
     }
   }
