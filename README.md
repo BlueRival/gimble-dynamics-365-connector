@@ -106,28 +106,6 @@ Microsoft replaces the refresh token on every refresh, and has no address that r
 
 To receive changes, see [Changes](#changes).
 
-## Live test
-
-`npm run test:live` runs the connector checks against a real Dynamics 365 Sales environment. It is never part of
-`npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
-
-| Variable                          | What it holds                                                                                                                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_DYNAMICS_CLIENT_ID`       | Required: the application id of your Entra ID app registration.                                                                                                                                                     |
-| `GIMBLE_DYNAMICS_CLIENT_SECRET`   | Required: a client secret of the same registration.                                                                                                                                                                 |
-| `GIMBLE_DYNAMICS_ENVIRONMENT_URL` | Required: the address of the environment, such as `https://example.crm.dynamics.com`.                                                                                                                               |
-| `GIMBLE_LIVE_SEED`                | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                                                    |
-| `GIMBLE_LIVE_PROFILE`             | Optional: `hard` writes names with quotes and accents and empties every field that can be emptied.                                                                                                                  |
-| `GIMBLE_LIVE_RECORD`              | Optional: `1` saves every call of the run under `test/fixtures/`, without tokens and with the account replaced, for `npm test` to replay. Read the files before you commit them.                                    |
-| `GIMBLE_LIVE_ADDRESS`             | Optional: a public https address that forwards to `http://localhost:8766` on your machine, such as that of a tunnel. With it, the run also checks that the CRM reports the records it creates, updates and deletes. |
-
-The first run prints an address. Open it in a browser and sign in to the test account. The browser then returns to
-`http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first. The run keeps the
-connection in `.env.connection`, which git ignores, and later runs use it without a sign-in. That file holds the
-credentials of the account. Delete it to sign in again.
-
-The run creates records and deletes them at the end. Use an account that holds nothing else.
-
 ## Request limits
 
 The connector paces requests to Microsoft's limits for one user: 6,000 in five minutes, and 50 at a time of the 52
@@ -173,7 +151,7 @@ are not reported, and users, who are not deleted.
 
 ## Not yet checked against a Dynamics 365 Sales environment
 
-These are inferred from the documentation, or are not stated in it, and wait for the live tests:
+These are inferred from the documentation, or are not stated in it, and no call to the CRM has confirmed them:
 
 - The names under which a task, call, meeting or note is linked to a lead or a deal.
 - The order of the stages of a flow. They are put in the order of their categories.

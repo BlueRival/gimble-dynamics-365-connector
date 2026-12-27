@@ -1,6 +1,6 @@
 {
   "name": "@gimble/dynamics-365",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "type": "module",
   "description": "The Dynamics 365 Sales connector for Gimble.",
   "homepage": "https://bluerival.com/oss/gimble/dynamics-365",
@@ -41,7 +41,6 @@
     "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/mark-commonjs.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --coverage",
-    "test:live": "vitest run --config vitest.live.config.mts",
     "format": "prettier --write .",
     "files": "git ls-files -z --cached --others --exclude-standard",
     "lint": "prettier --check . && oxlint && npm run -s files | node scripts/check-suppressions.mjs && npm run typecheck && npm run -s files | node scripts/check-ascii.mjs",
