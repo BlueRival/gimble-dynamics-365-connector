@@ -10,15 +10,14 @@ Thank you for helping. Everyone who takes part follows the [code of conduct](COD
 
 Use the Node.js version in `.nvmrc`, then run `npm ci`.
 
-| Command                 | What it does                                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `npm run build`         | Compiles `src` into `dist`: ES modules, CommonJS and type declarations.                                     |
-| `npm run format`        | Formats every file with Prettier.                                                                           |
-| `npm run lint`          | Checks the format, the code rules and the types.                                                            |
-| `npm test`              | Runs the unit and contract tests. Fails when coverage is below 90 percent.                                  |
-| `npm run check:package` | Builds the package and checks what a user of it gets.                                                       |
-| `npm run metrics`       | Runs the tests and records coverage, test time and package size in `.github/metrics.json`.                  |
-| `npm run test:live`     | Runs the live tests against a Dynamics 365 Sales test account, with credentials from environment variables. |
+| Command                 | What it does                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run build`         | Compiles `src` into `dist`: ES modules, CommonJS and type declarations.                    |
+| `npm run format`        | Formats every file with Prettier.                                                          |
+| `npm run lint`          | Checks the format, the code rules and the types.                                           |
+| `npm test`              | Runs the unit and contract tests. Fails when coverage is below 90 percent.                 |
+| `npm run check:package` | Builds the package and checks what a user of it gets.                                      |
+| `npm run metrics`       | Runs the tests and records coverage, test time and package size in `.github/metrics.json`. |
 
 - Write the test first and see it fail.
 - The code has no `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. The

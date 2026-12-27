@@ -202,19 +202,6 @@
       }
     },
     {
-      // A live test is where a run against a sandbox starts: it reads the token and the seed from the environment.
-      "files": ["test/live/**/*.ts"],
-      "rules": {
-        "gimble/injected-only": "off",
-        "no-restricted-globals": [
-          "error",
-          { "name": "setTimeout", "message": "Use the injected clock." },
-          { "name": "setInterval", "message": "Use the injected clock." },
-          { "name": "fetch", "message": "Use the injected fetch." }
-        ]
-      }
-    },
-    {
       // Type tests are compiled, never run. Their lines are written to fail the type check, or to compare types.
       "files": ["test/types/**/*.ts"],
       "rules": {

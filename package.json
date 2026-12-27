@@ -41,7 +41,6 @@
     "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/mark-commonjs.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --coverage",
-    "test:live": "vitest run --config vitest.live.config.mts",
     "format": "prettier --write .",
     "files": "git ls-files -z --cached --others --exclude-standard",
     "lint": "prettier --check . && oxlint && npm run -s files | node scripts/check-suppressions.mjs && npm run typecheck && npm run -s files | node scripts/check-ascii.mjs",
