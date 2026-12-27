@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.5 - 2026-12-27
+
+- Fixed: records can be read in an environment with very many columns.
+
 ## 0.0.4 - 2026-12-26
 
 - Internal: the live test keeps its connection for later runs.

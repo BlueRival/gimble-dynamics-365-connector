@@ -2,6 +2,8 @@
 // webapi/create-table-row (POST /{set}; Prefer: return=representation gives the row back)
 // webapi/update-delete-table-rows (PATCH /{set}({id}) with If-Match, so that it never creates; DELETE)
 // webapi/perform-conditional-operations-using-web-api (If-Match with the version read before)
+// webapi/compose-http-requests-handle-errors (an address has at most 32,768 characters)
+// webapi/query/select-columns (without $select, the answer holds every column)
 // webapi/query/join-tables ($expand, for the code of the currency)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import type { FieldKey, JsonObject, ListQuery, Page, RemoteId } from '@gimble/server';
@@ -59,12 +61,21 @@ function narrowed(view: View, wanted: readonly FieldKey[] | undefined): View {
   return { ...view, definitions };
 }
 
+/** The most characters of column names in an address. The rest is room for its other parts, such as a filter. */
+const maxSelect = 28_000;
+
+/** Names the columns to read. When there are too many for an address it names none, which reads every column. */
+function selectOf(columns: ReadonlySet<string>): Query {
+  const $select = [...columns].join(',');
+  return encodeURIComponent($select).length > maxSelect ? {} : { $select };
+}
+
 /** The columns and the related rows to read. */
 function shapeOf({ columns, expand, fields }: AnyKind, { definitions }: View): Query {
   const every = new Set(['createdon', 'modifiedon', ...columns, ...definitions.map(columnOf)]);
   const currency = fields === false ? undefined : 'transactioncurrencyid($select=isocurrencycode)';
   const related = [currency, expand].filter((each) => each !== undefined);
-  return { $select: [...every].join(','), ...(related.length === 0 ? {} : { $expand: related.join(',') }) };
+  return { ...selectOf(every), ...(related.length === 0 ? {} : { $expand: related.join(',') }) };
 }
 
 /** What a list or a search reads. */

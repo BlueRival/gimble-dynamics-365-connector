@@ -3,6 +3,7 @@ import {
   CompanyUpdate,
   type ContactCreate,
   FieldDefinition,
+  FieldKey,
   Instant,
   type Issue,
   type JsonObject,
@@ -96,6 +97,31 @@ describe('versions', () => {
     await companies.update?.(ctx, id, { changes: { name: 'New' }, options: {} });
     await companies.delete?.(ctx, id, { expectedVersion: version });
     expect([sent[0], sent[2], sent[4]].map((each) => each?.headers?.['if-match'])).toEqual([version, '*', version]);
+  });
+});
+
+describe('an environment with more columns than an address can name', () => {
+  const many = (count: number) =>
+    cacheOf(...Array.from({ length: count }, (_, index) => definition(`new_a_custom_column_${String(index)}`, 'text')));
+
+  it('names no column in a list and a get, and reads the custom fields from the answer', async () => {
+    const row = { accountid: id, name: 'Example', new_a_custom_column_1499: 'last' };
+    const { http, sent } = fakeHttp([{ value: [row] }, row]);
+    const ctx = callContext(http, many(1500));
+    const got = [await companies.list?.(ctx, {}), await companies.get?.(ctx, id, {})];
+    expect(sent.map(({ query }) => Object.keys(query ?? {}))).toEqual([
+      ['$expand', '$filter', '$orderby'],
+      ['$expand'],
+    ]);
+    const company = { customFields: { new_a_custom_column_1499: { type: 'text', value: 'last' } } };
+    expect(got).toMatchObject([{ value: { items: [company] } }, { value: company }]);
+  });
+
+  it('names the columns while they fit, and those asked for in an environment with many', async () => {
+    const { http, sent } = fakeHttp([{ value: [] }, { value: [] }]);
+    await companies.list?.(callContext(http, many(500)), {});
+    await companies.list?.(callContext(http, many(1500)), { fields: [FieldKey.parse('new_a_custom_column_7')] });
+    expect(sent.map(({ query }) => query?.['$select']?.includes('new_a_custom_column_7'))).toEqual([true, true]);
   });
 });
 
