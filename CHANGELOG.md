@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.6 - 2026-12-27
+
+- Internal: coverage has a floor of 90 percent of each kind, and the number of tests is no longer recorded.
+
 ## 0.0.5 - 2026-12-27
 
 - Fixed: records can be read in an environment with very many columns.
