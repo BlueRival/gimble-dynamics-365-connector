@@ -92,7 +92,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   a get send no `$select`, and the answer then holds every column (stated in the docs, not seen against an environment).
 - Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
   (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
-  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; the order of a
+  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; whether `websiteurl` (format Url) takes a bare domain such as `example.com`, which the reference does not say; the order of a
   flow's stages; the address of `RetrieveActivePath` and the order of its answer; the link column of the vendor's own
   flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
   to one table; which status a duplicate returns (412 or 500), and a change of a closed record.
