@@ -60,6 +60,17 @@ describe('options', () => {
   });
 });
 
+describe('the domain of a company', () => {
+  it('is written as its website, and refused when it differs from the website', async () => {
+    const { http, sent } = fakeHttp([{ accountid: id }]);
+    const ctx = callContext(http, cacheOf());
+    await companies.create?.(ctx, CompanyCreate.parse({ name: 'Example Co', domain: 'www.example.test' }));
+    expect(bodyOf(sent[0])).toEqual({ name: 'Example Co', websiteurl: 'example.test' });
+    const changes = CompanyUpdate.parse({ domain: 'example.test', website: 'https://other.test' });
+    expect(pathOf(await companies.update?.(ctx, id, { changes, options: {} }))).toBe('domain');
+  });
+});
+
 describe('an id or a version that is not one of this CRM', () => {
   it('never becomes part of an address', async () => {
     const { http, sent } = fakeHttp([]);

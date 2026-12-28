@@ -24,7 +24,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   `microsoftdynamics.*` hosts) are not in version 1.
 - Objects:
   - user: `systemusers`, read only. `isdisabled` sets `active`. Application users (`applicationid` set) are left out.
-  - company: `accounts`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
+  - company: `accounts`. `domain` is read from `websiteurl` and written to it by core's `domainToWebsite`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
     written with `parentcustomerid_account@odata.bind`.
   - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, company and deal ids come from
     `parentcontactid`, `parentaccountid` and `qualifyingopportunityid`. A disqualified lead is archived. The required
