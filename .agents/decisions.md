@@ -33,7 +33,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     `create` and `deal`). An `existing` contact or company is first set on the lead. The name, stage, close date and
     owner of the deal, and the owner of the new contact and company, are written after the action, with `partial` on
     failure.
-  - deal: `opportunities`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
+  - deal: `opportunities`. `status` is always `active`: `statecode` is Open, Won or Lost, which is the `outcome`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
     `estimatedclosedate`; `companyId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
     `statecode` (Open, Won, Lost).
   - pipeline: each business process flow on opportunities, or on leads with stages for opportunities, is one pipeline;

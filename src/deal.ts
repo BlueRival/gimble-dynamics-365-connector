@@ -129,6 +129,6 @@ export const dealFeatures: FeatureOf<'deal'> = {
     outcome: readOnly,
     closedAt: unreadable,
     contactIds: readWrite,
-    status: unreadable,
+    status: readOnly,
   },
 };
