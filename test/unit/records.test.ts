@@ -159,11 +159,19 @@ describe('searches', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('gives only the contacts of exactly this full name', async () => {
+    const at = (n: number, fullname: string) => ({ contactid: guid(n), fullname, lastname: 'Example' });
+    const { http, sent } = fakeHttp([{ value: [at(1, 'Ada Example'), at(2, 'ADA EXAMPLE')] }]);
+    const got = await contacts.search?.(callContext(http), { field: 'name', value: ' Ada Example ' });
+    expect(sent[0]?.query?.['$filter']).toContain("fullname eq 'Ada Example'");
+    expect(got?.ok === true && got.value.items.map((each) => each.id)).toEqual([guid(1)]);
+  });
+
   it('refuses a field the CRM is not searched by', async () => {
     const ctx = callContext(fakeHttp([]).http);
     const got = [
       await companies.search?.(ctx, { field: 'phone', value: '1' }),
-      await contacts.search?.(ctx, { field: 'name', value: 'x' }),
+      await contacts.search?.(ctx, { field: 'domain', value: 'x' }),
     ];
     expect(got.map(codeOf)).toEqual(['unsupported', 'unsupported']);
   });

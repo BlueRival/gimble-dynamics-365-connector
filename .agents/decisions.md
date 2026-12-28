@@ -62,7 +62,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   contract change for later (roadmap). Merged accounts, contacts and leads are deactivated with `masterid` set, so
   they arrive through `list` as updates; `masterid` goes into `customFields`.
 - Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`; on `telephone1`, `telephone2` and
-  `mobilephone`; on `name` of companies and deals; on `internalemailaddress` of users; and `contains` on `websiteurl`, from which
+  `mobilephone`; on `fullname` of contacts and leads, from which only the exact name is kept, because the filter ignores
+  case (the vendor's page on filters has an example with `fullname`); on `name` of companies and deals; on `internalemailaddress` of users; and `contains` on `websiteurl`, from which
   only companies of exactly the domain are kept. `searchConsistency: immediate` (inferred: the filter reads the record store).
 - Concurrency: `optimisticConcurrency: true`. `version` is the record's `@odata.etag`; `expectedVersion` is sent as
   `If-Match`, and `412` with `ConcurrencyVersionMismatch` is `conflict`. Clearing a field sends `null`.
