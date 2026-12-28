@@ -116,6 +116,8 @@ Microsoft asks and tries again.
 
 - Users: list, get and search by exact email address (active users only), read only. A disabled user is an archived user. Users that stand for an application are left out.
 - Companies (accounts): list, get, create, update, delete, and search by exact name or by domain.
+  The domain is that of the website, and a domain that is written becomes the website: Dynamics 365 has one field for
+  both.
 - Contacts: the same operations, with search by exact email, phone or full name. A last name is required. A contact holds three
   email addresses and one phone number of each kind.
 - Leads: the same as contacts, and convert. A disqualified lead is an archived one. Microsoft requires a topic on a lead;

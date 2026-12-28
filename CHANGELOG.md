@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.10 - 2026-12-28
+
+- Companies: the domain can be written. It is kept in the website.
+
 ## 0.0.9 - 2026-12-28
 
 - Deals report their status.

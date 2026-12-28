@@ -24,7 +24,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   `microsoftdynamics.*` hosts) are not in version 1.
 - Objects:
   - user: `systemusers`, read only. `isdisabled` sets `active`. Application users (`applicationid` set) are left out.
-  - company: `accounts`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
+  - company: `accounts`. `domain` is read from `websiteurl` and written to it by core's `domainToWebsite`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
     written with `parentcustomerid_account@odata.bind`.
   - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, company and deal ids come from
     `parentcontactid`, `parentaccountid` and `qualifyingopportunityid`. A disqualified lead is archived. The required
@@ -92,7 +92,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   a get send no `$select`, and the answer then holds every column (stated in the docs, not seen against an environment).
 - Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
   (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
-  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; the order of a
+  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; whether `websiteurl` (format Url) takes a bare domain such as `example.com`, which the reference does not say; the order of a
   flow's stages; the address of `RetrieveActivePath` and the order of its answer; the link column of the vendor's own
   flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
   to one table; which status a duplicate returns (412 or 500), and a change of a closed record.

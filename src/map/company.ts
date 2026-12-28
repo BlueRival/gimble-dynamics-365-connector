@@ -2,7 +2,7 @@
 // reference/entities/account
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import { Company, type CompanyUpdate, EmailAddress, type JsonObject } from '@gimble/server';
-import { normalizeDomain, type Outcome } from '@gimble/server/connector';
+import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/server/connector';
 import { tables } from '../tables.js';
 import type { Row } from '../vendor/record.js';
 import { baseOf, baseUnified, ownerSent } from './base.js';
@@ -72,7 +72,10 @@ export function companyOf(record: Row, view: View): Company {
 }
 
 /** The account columns to send for a create or an update of a company. The fields to clear are emptied first. */
-export function accountSent(changes: CompanyUpdate, view: View, clear: readonly string[]): Outcome<JsonObject> {
+export function accountSent(given: CompanyUpdate, view: View, emptied: readonly string[]): Outcome<JsonObject> {
+  const written = domainToWebsite({ changes: given, clear: emptied });
+  if (!written.ok) return written;
+  const { changes, clear } = written.value;
   const { annualRevenue: revenue } = changes;
   const plain = {
     ...entry('name', changes.name),

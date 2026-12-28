@@ -64,7 +64,7 @@ export const companyFeatures: FeatureOf<'company'> = {
   customFields: true,
   fields: {
     name: required,
-    domain: readOnly,
+    domain: { ...readWrite, writtenThrough: 'website' },
     website: readWrite,
     industry: readWrite,
     description: readWrite,
