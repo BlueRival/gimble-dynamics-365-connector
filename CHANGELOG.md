@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.8 - 2026-12-28
+
+- Contacts and leads are found by their exact full name.
+
 ## 0.0.7 - 2026-12-27
 
 - Internal: the live test is removed. Every test runs against mocked answers.

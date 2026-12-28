@@ -42,7 +42,7 @@ export const leads: LeadHandler = {
 
 export const leadFeatures: FeatureOf<'lead'> = {
   ...common,
-  searchFields: ['email', 'phone'],
+  searchFields: ['email', 'phone', 'name'],
   searchConsistency: 'immediate',
   customFields: true,
   convertRequires: [],

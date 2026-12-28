@@ -27,7 +27,7 @@ export const contacts: ObjectHandler<Contact, ContactCreate, ContactUpdate> = {
 
 export const contactFeatures: FeatureOf<'contact'> = {
   ...common,
-  searchFields: ['email', 'phone'],
+  searchFields: ['email', 'phone', 'name'],
   searchConsistency: 'immediate',
   customFields: true,
   fields: {
