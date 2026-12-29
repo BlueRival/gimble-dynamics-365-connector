@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.13 - 2026-12-29
+
+- Added: `body` of an email, the text of its HTML.
+
 ## 0.0.12 - 2026-12-29
 
 - README: the section "Status" is gone.

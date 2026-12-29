@@ -3,7 +3,7 @@
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/core';
 import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
-import { maxLinks, readOnly, unreadable } from './features.js';
+import { maxLinks, readOnly } from './features.js';
 import { emailOf } from './map/email.js';
 import { recordHandlers } from './records.js';
 import { partiesOf } from './vendor/party.js';
@@ -35,7 +35,7 @@ export const emailFeatures: FeatureOf<'email'> = {
   maxLinks,
   fields: {
     subject: readOnly,
-    body: unreadable,
+    body: readOnly,
     bodyHtml: readOnly,
     ownerId: readOnly,
     at: readOnly,
