@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.12 - 2026-12-29
+
+- README: the section "Status" is gone.
+
 ## 0.0.11 - 2026-12-29
 
 - The package now needs `@gimble/core`, the new name of `@gimble/server`. Install `@gimble/core` and change your imports to it.
