@@ -14,10 +14,6 @@
 
 <br clear="right">
 
-## Status
-
-An early preview at version 0.0.x: the interface will change. It is built from the vendor's API documentation, and **not yet tested against a real Dynamics 365 Sales environment**.
-
 ## Setup
 
 You need a Microsoft Entra ID tenant to register your app in, and the role Application Developer or a higher one there. The clouds
