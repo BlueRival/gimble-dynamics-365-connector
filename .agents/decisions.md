@@ -47,7 +47,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     for each stage. A won stage calls `WinOpportunity`, a lost stage `LoseOpportunity` with the default lost status
     (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor: moving
     one is `unsupported` in version 1.
-  - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only. note:
+  - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only;
+    `body` is the text of `description`, which holds HTML. note:
     `annotations`, linked by `objectid`; attachment content is not read in version 1 (files come later).
   - activity links: one record, through `regardingobjectid_<table>_<activity>`. For calls and meetings, the contact
     parties also fill the contact links on reading.
