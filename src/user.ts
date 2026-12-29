@@ -1,8 +1,8 @@
 // Users can only be read. Written from:
 // reference/entities/systemuser (isdisabled; applicationid is set on a user that stands for an application)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { User } from '@gimble/server';
-import { fail, type FeatureOf, type ObjectHandler } from '@gimble/server/connector';
+import { User } from '@gimble/core';
+import { fail, type FeatureOf, type ObjectHandler } from '@gimble/core/connector';
 import { readOnly, unreadable } from './features.js';
 import { entry, text } from './map/record.js';
 import { instantOf } from './map/time.js';

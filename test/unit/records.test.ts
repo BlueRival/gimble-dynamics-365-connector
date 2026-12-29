@@ -10,8 +10,8 @@ import {
   LocalDate,
   RemoteId,
   TaskUpdate,
-} from '@gimble/server';
-import { type FieldCache, type HttpRequest, type Outcome, TenantSettings, UsageError } from '@gimble/server/connector';
+} from '@gimble/core';
+import { type FieldCache, type HttpRequest, type Outcome, TenantSettings, UsageError } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { calls } from '../../src/call.js';
 import { companies } from '../../src/company.js';

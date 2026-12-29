@@ -1,4 +1,4 @@
-import { TenantSettings } from '@gimble/server/connector';
+import { TenantSettings } from '@gimble/core/connector';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { environmentOf, lookupTableAt } from '../../src/api.js';

@@ -1,4 +1,4 @@
-import { connect } from '@gimble/server';
+import { connect } from '@gimble/core';
 import { dynamics365 as connector } from '@gimble/dynamics-365';
 
 if (typeof connector.configure !== 'function') throw new Error('The connector has no configure function.');

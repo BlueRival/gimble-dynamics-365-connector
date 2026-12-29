@@ -1,8 +1,8 @@
 // Searches of people by email address, phone number and full name, written from:
 // webapi/query/filter-rows (eq on a text ignores case; an example filters on fullname)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { ObjectType, Page, SearchField, SearchQuery } from '@gimble/server';
-import { type CallContext, fail, normalizeName, type Outcome } from '@gimble/server/connector';
+import type { ObjectType, Page, SearchField, SearchQuery } from '@gimble/core';
+import { type CallContext, fail, normalizeName, type Outcome } from '@gimble/core/connector';
 import { emailColumns } from './map/points.js';
 import { quoted } from './query.js';
 

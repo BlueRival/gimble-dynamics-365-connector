@@ -2,7 +2,7 @@
 // webapi/query-metadata-web-api
 // multi-select-picklist (its AttributeType is Virtual, so the type is read from AttributeTypeName)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/server';
+import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/core';
 import { objectTypeOf } from '../tables.js';
 import type { Column } from '../vendor/field.js';
 import { entry } from './record.js';

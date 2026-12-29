@@ -1,8 +1,8 @@
 // How accounts become unified companies and back, written from:
 // reference/entities/account
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { Company, type CompanyUpdate, EmailAddress, type JsonObject } from '@gimble/server';
-import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/server/connector';
+import { Company, type CompanyUpdate, EmailAddress, type JsonObject } from '@gimble/core';
+import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/core/connector';
 import { tables } from '../tables.js';
 import type { Row } from '../vendor/record.js';
 import { baseOf, baseUnified, ownerSent } from './base.js';

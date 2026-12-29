@@ -6,7 +6,7 @@
 // api-limits (429 with Retry-After in seconds)
 // https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow (the errors of the token address)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
+import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/core/connector';
 import { z } from 'zod';
 
 const ErrorBody = z.looseObject({

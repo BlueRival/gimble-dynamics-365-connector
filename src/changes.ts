@@ -7,7 +7,7 @@
 // Server Only; the names of the lookups; deleting a service endpoint deletes its steps)
 // reference/entities/sdkmessagefilter
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { type ChangeKind, Instant, type JsonObject, type ObjectType } from '@gimble/server';
+import { type ChangeKind, Instant, type JsonObject, type ObjectType } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -16,7 +16,7 @@ import {
   sameSecret,
   type StartInput,
   type WatchChanges,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { request, selectAll, sending } from './query.js';
 import { tables } from './tables.js';

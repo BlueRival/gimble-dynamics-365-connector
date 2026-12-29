@@ -4,8 +4,8 @@
 // api-limits (for each user: 6,000 requests in
 // five minutes, and 52 at once)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { ConnectorId } from '@gimble/server';
-import type { ConnectorManifest } from '@gimble/server/connector';
+import { ConnectorId } from '@gimble/core';
+import type { ConnectorManifest } from '@gimble/core/connector';
 import { allowedHosts } from './api.js';
 
 export const manifest: ConnectorManifest = {

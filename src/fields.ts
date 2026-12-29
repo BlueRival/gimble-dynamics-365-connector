@@ -3,8 +3,8 @@
 // has, such as its options, is read by naming the type)
 // reference/entities/organization (basecurrencyid)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { CurrencyCode, type FieldDefinition, type Page } from '@gimble/server';
-import { type FieldsContext, fail, type FieldsHandler, type Outcome } from '@gimble/server/connector';
+import { CurrencyCode, type FieldDefinition, type Page } from '@gimble/core';
+import { type FieldsContext, fail, type FieldsHandler, type Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { namespace } from './api.js';
 import { classify } from './classify.js';

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.11 - 2026-12-29
+
+- The package now needs `@gimble/core`, the new name of `@gimble/server`. Install `@gimble/core` and change your imports to it.
+
 ## 0.0.10 - 2026-12-28
 
 - Companies: the domain can be written. It is kept in the website.

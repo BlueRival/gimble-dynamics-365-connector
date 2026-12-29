@@ -3,8 +3,8 @@
 // lost; estimatedvalue, which the vendor works out from the products unless
 // isrevenuesystemcalculated is false; estimatedclosedate; actualclosedate; closeprobability; parentaccountid and
 // parentcontactid)
-import { Deal, type DealUpdate, Decimal, type JsonObject, RemoteId } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { Deal, type DealUpdate, Decimal, type JsonObject, RemoteId } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { tables } from '../tables.js';
 import type { Row } from '../vendor/record.js';

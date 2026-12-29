@@ -1,8 +1,8 @@
 // Annotations as unified notes. Written from:
 // reference/entities/annotation
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { Note, NoteCreate, NoteUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Note, NoteCreate, NoteUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, createOnly, kept, maxLinks, readWrite, unreadable } from './features.js';
 import { noteOf, noteSent } from './map/note.js';
 import { editOf, recordHandlers } from './records.js';

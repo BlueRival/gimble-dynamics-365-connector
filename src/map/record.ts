@@ -11,9 +11,9 @@ import type {
   JsonObject,
   JsonValue,
   Money,
-} from '@gimble/server';
-import { CurrencyCode as Currency, Decimal } from '@gimble/server';
-import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
+} from '@gimble/core';
+import { CurrencyCode as Currency, Decimal } from '@gimble/core';
+import { fail, type Outcome, type TenantSettings } from '@gimble/core/connector';
 import { z } from 'zod';
 import { lookupTableAt } from '../api.js';
 import { objectTypeOf, type Table, tableOf } from '../tables.js';

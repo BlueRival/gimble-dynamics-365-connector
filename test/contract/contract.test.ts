@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { type ContractReport, contractChecks, loadFixtures, runConnectorContract } from '@gimble/server/testkit';
+import { type ContractReport, contractChecks, loadFixtures, runConnectorContract } from '@gimble/core/testkit';
 import { expect, test } from 'vitest';
 import { dynamics365 } from '../../src/index.js';
 

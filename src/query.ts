@@ -3,8 +3,8 @@
 // webapi/query/select-columns (odata.include-annotations, for the table a lookup points to)
 // webapi/query/filter-rows (a quote inside a text is written twice; In)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { JsonObject, Page } from '@gimble/server';
-import { type CallContext, fail, type FieldsContext, type HttpRequest, type Outcome } from '@gimble/server/connector';
+import type { JsonObject, Page } from '@gimble/core';
+import { type CallContext, fail, type FieldsContext, type HttpRequest, type Outcome } from '@gimble/core/connector';
 import type { z } from 'zod';
 import { lookupPreference, rest } from './api.js';
 import { classify } from './classify.js';

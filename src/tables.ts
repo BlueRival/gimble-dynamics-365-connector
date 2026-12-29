@@ -1,7 +1,7 @@
 // The tables behind the unified objects: the logical name, the name of the set in addresses, and the primary key, from:
 // reference/entities/account, and the same page for each table
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { ObjectType } from '@gimble/server';
+import type { ObjectType } from '@gimble/core';
 
 export interface Table {
   readonly name: string;

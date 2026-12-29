@@ -146,12 +146,12 @@
           {
             "patterns": [
               {
-                "group": ["@gimble/*/**", "!@gimble/server/connector", "!@gimble/server/testkit"],
+                "group": ["@gimble/*/**", "!@gimble/core/connector", "!@gimble/core/testkit"],
                 "message": "Import only the public entry points of a package."
               },
               {
                 "group": ["gimble", "gimble/**"],
-                "message": "Import @gimble/server. The package gimble only points to it."
+                "message": "Import @gimble/core. The package gimble only points to it."
               }
             ]
           }

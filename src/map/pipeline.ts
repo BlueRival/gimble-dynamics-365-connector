@@ -3,7 +3,7 @@
 // reference/entities/processstage (stagecategory: 0 qualify, 1 develop, 2 propose, 3 close)
 // The order of the stages in a flow is not stated in the answer. They are put in the order of their categories.
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { Pipeline, RemoteId } from '@gimble/server';
+import { Pipeline, RemoteId } from '@gimble/core';
 import type { Flow, FlowStage } from '../vendor/flow.js';
 
 /** The pipeline of deals that are in no flow. */

@@ -6,8 +6,8 @@ import {
   type JsonObject,
   LeadConvert,
   RemoteId,
-} from '@gimble/server';
-import { type CallContext, type FieldCache, fail, type Outcome, TenantSettings } from '@gimble/server/connector';
+} from '@gimble/core';
+import { type CallContext, type FieldCache, fail, type Outcome, TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { deals } from '../../src/deal.js';

@@ -2,7 +2,7 @@
 // webapi/associate-disassociate-table-rows (the relationship with @odata.bind and the address of the other record;
 // the relationship alone with null to take the link away)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { JsonObject } from '@gimble/server';
+import type { JsonObject } from '@gimble/core';
 import type { Table } from '../tables.js';
 import { guid } from '../vendor/record.js';
 import { invalid, type Part } from './record.js';
