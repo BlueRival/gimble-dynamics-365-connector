@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.14 - 2026-12-29
+
+- Added: `closedAt` of a deal, the moment it was won or lost.
+
 ## 0.0.13 - 2026-12-29
 
 - Added: `body` of an email, the text of its HTML.

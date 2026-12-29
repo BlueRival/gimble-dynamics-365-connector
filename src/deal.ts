@@ -11,17 +11,18 @@ import {
   type ObjectHandler,
   type Outcome,
 } from '@gimble/core/connector';
+import { closingsOf } from './deal-closing.js';
 import { afterMaking } from './making.js';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { type Asked, bring, type Goal, goalOf, placesOf } from './flow.js';
-import { dealOf, dealSent, placeColumn } from './map/deal.js';
+import { closingColumn, dealOf, dealSent, outcomeOf, placeColumn } from './map/deal.js';
 import { noFlow } from './map/pipeline.js';
-import type { View } from './map/record.js';
+import { numberAt, type View } from './map/record.js';
 import { quoted } from './query.js';
 import { editOf, recordHandlers } from './records.js';
 import type { Row } from './vendor/record.js';
 
-/** Adds to each row its place in a flow. */
+/** Adds to each row its place in a flow, and when it was closed. */
 async function withPlaces(ctx: CallContext, rows: readonly Row[]): Promise<Outcome<readonly Row[]>> {
   const places = await placesOf(
     ctx,
@@ -29,7 +30,15 @@ async function withPlaces(ctx: CallContext, rows: readonly Row[]): Promise<Outco
     rows.map(({ id }) => id),
   );
   if (!places.ok) return places;
-  return { ok: true, value: rows.map((row) => ({ ...row, [placeColumn]: places.value.get(row.id) ?? null })) };
+  const closed = rows.filter((row) => outcomeOf(numberAt(row, 'statecode')) !== 'open').map(({ id }) => id);
+  const closings = await closingsOf(ctx, 'deal.closing', closed);
+  if (!closings.ok) return closings;
+  const value = rows.map((row) => ({
+    ...row,
+    [placeColumn]: places.value.get(row.id) ?? null,
+    [closingColumn]: closings.value.get(row.id) ?? null,
+  }));
+  return { ok: true, value };
 }
 
 /** A write of a deal, with the flow a new one starts in. */
@@ -127,7 +136,7 @@ export const dealFeatures: FeatureOf<'deal'> = {
     pipelineId: kept,
     stageId: kept,
     outcome: readOnly,
-    closedAt: unreadable,
+    closedAt: readOnly,
     contactIds: readWrite,
     status: readOnly,
   },

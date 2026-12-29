@@ -35,7 +35,11 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     failure.
   - deal: `opportunities`. `status` is always `active`: `statecode` is Open, Won or Lost, which is the `outcome`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
     `estimatedclosedate`; `companyId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
-    `statecode` (Open, Won, Lost).
+    `statecode` (Open, Won, Lost). `closedAt` is `createdon` of the completed `opportunityclose` of the deal, which the
+    vendor makes when a deal is closed and cancels when it is opened again
+    (https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/opportunityclose). `actualclosedate` and
+    `actualend` are dates without a time. This costs one more request for each page with closed deals. Not yet seen in a
+    real account.
   - pipeline: each business process flow on opportunities, or on leads with stages for opportunities, is one pipeline;
     one that is not in use is archived. Its process stages are the stages, by `stagecategory` (the docs state no
     order). Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. The pipeline `default`

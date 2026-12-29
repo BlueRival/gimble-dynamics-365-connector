@@ -126,9 +126,9 @@ describe('the stage of a deal', () => {
   });
 
   it('is the end of its pipeline when the deal is won or lost', async () => {
-    const rows = [flows, stages, tables, { value: [at(close)] }, none];
+    const rows = [flows, stages, tables, { value: [at(close)] }, none, none];
     expect(await read({ ...row, statecode: 1 }, ...rows)).toEqual([first, `won:${first}`, 'won']);
-    expect(await read({ ...row, statecode: 2 }, none)).toEqual(['default', 'lost:default', 'lost']);
+    expect(await read({ ...row, statecode: 2 }, none, none)).toEqual(['default', 'lost:default', 'lost']);
   });
 });
 
@@ -253,5 +253,43 @@ describe('converting a lead', () => {
   it('fails when the CRM names no contact', async () => {
     const { got } = await convert({}, [none]);
     expect(got.ok ? undefined : got.error.code).toBe('response_invalid');
+  });
+});
+
+describe('the time a deal was closed', () => {
+  const closing = (id: string, createdon: string) => ({ activityid: guid(900), _opportunityid_value: id, createdon });
+  const listed = async (rows: readonly object[], ...answers: readonly object[]) => {
+    const { http, sent } = fakeHttp([{ value: rows }, none, ...answers]);
+    const got = await deals.list(callContext(http), {});
+    return { got: got.ok ? got.value.items.map(({ closedAt }) => closedAt) : got.error.code, sent };
+  };
+
+  it('is when the vendor recorded the closing, the latest one of a deal closed again', async () => {
+    const rows = [
+      row,
+      { ...row, opportunityid: guid(41), statecode: 1 },
+      { ...row, opportunityid: guid(42), statecode: 2 },
+    ];
+    const closings = [
+      closing(guid(42), '2026-04-03T08:00:00Z'),
+      closing(guid(42), '2026-04-01T08:00:00Z'),
+      closing(guid(41), '2026-04-02T08:00:00Z'),
+    ];
+    const { got, sent } = await listed(rows, { value: closings });
+    expect(got).toEqual([undefined, '2026-04-02T08:00:00.000Z', '2026-04-03T08:00:00.000Z']);
+    const { url, query } = sent.at(-1) ?? {};
+    expect(url).toContain('/opportunitycloses');
+    expect(query?.['$filter']).toContain(`PropertyValues=["${guid(41)}","${guid(42)}"]) and statecode eq 1`);
+  });
+
+  it('is absent when the vendor has no closing of the deal, and a refused answer is a failure', async () => {
+    const won = [{ ...row, statecode: 1 }];
+    expect((await listed(won, none)).got).toEqual([undefined]);
+    expect((await listed(won, refused)).got).toBe('response_invalid');
+  });
+
+  it('costs an open deal no request', async () => {
+    const { got, sent } = await listed([row]);
+    expect([got, sent.some(({ url }) => url.includes('opportunitycloses'))]).toEqual([[undefined], false]);
   });
 });

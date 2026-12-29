@@ -26,7 +26,7 @@ import {
   text,
   type View,
 } from './record.js';
-import { dateOf } from './time.js';
+import { dateOf, instantOf } from './time.js';
 
 const links: readonly Relationship[] = [
   { column: 'parentaccountid', table: 'account', name: 'parentaccountid' },
@@ -47,6 +47,8 @@ export const opportunityUnified: UnifiedFields = {
 
 /** The place of an opportunity in its flow, which deal.ts adds to the row. */
 export const placeColumn = 'gimble.place';
+/** When an opportunity was closed, which deal.ts adds to the row. */
+export const closingColumn = 'gimble.closing';
 const Place = z.object({ pipelineId: RemoteId, stageId: RemoteId });
 export type Place = z.infer<typeof Place>;
 
@@ -71,6 +73,7 @@ export function dealOf(record: Row, view: View): Deal {
     ...entry('closeDate', closed ?? dateOf(text(record, 'estimatedclosedate'))),
     ...entry('companyId', linkedId(record, 'parentaccountid')),
     ...place,
+    ...entry('closedAt', instantOf(text(record, closingColumn))),
     contactIds: contact === undefined ? [] : [contact],
     status: 'active',
   });
