@@ -2,8 +2,8 @@
 // reference/entities/phonecall (subject is required)
 // A completed phone call can no longer be changed, so a logged call is left open.
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { Call, CallCreate, CallUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Call, CallCreate, CallUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, kept, maxLinks, readWrite, required, unreadable } from './features.js';
 import { callOf, callSent } from './map/call.js';
 import { editOf, recordHandlers } from './records.js';

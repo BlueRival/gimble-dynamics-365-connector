@@ -4,8 +4,8 @@
 // How the times of an all-day appointment are stored is not stated. They are sent as midnight UTC, and read as the
 // midnight UTC nearest to them, which is right for a midnight of any time zone up to twelve hours from UTC.
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { type JsonObject, Meeting, type MeetingAttendee, type MeetingUpdate } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type JsonObject, Meeting, type MeetingAttendee, type MeetingUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import { tableOf } from '../tables.js';
 import type { Party } from '../vendor/party.js';
 import type { Row } from '../vendor/record.js';

@@ -1,8 +1,8 @@
 // Contacts as unified contacts. Written from:
 // reference/entities/contact
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { Contact, ContactCreate, ContactUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Contact, ContactCreate, ContactUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, kept, readOnly, readWrite, required } from './features.js';
 import { contactOf, contactSent } from './map/contact.js';
 import { personSearch } from './person-search.js';

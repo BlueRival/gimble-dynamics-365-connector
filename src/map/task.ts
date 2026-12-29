@@ -3,8 +3,8 @@
 // 1 completed, 2 canceled, with statuscode 5 completed and 6 canceled; actualend)
 // webapi/update-delete-table-rows (statuscode goes with statecode)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { type JsonObject, Task, type TaskUpdate } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type JsonObject, Task, type TaskUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Row } from '../vendor/record.js';
 import { linksOf, linksSent, regarding, taskUnified } from './activity.js';
 import { baseOf, ownerSent } from './base.js';

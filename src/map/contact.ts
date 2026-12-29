@@ -1,8 +1,8 @@
 // How contacts become unified contacts and back, written from:
 // reference/entities/contact (fullname is made from its parts; parentcustomerid is an account or a contact)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { Contact, type ContactUpdate, type JsonObject } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { Contact, type ContactUpdate, type JsonObject } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import { tables } from '../tables.js';
 import type { Row } from '../vendor/record.js';
 import { baseOf, baseUnified, ownerSent } from './base.js';

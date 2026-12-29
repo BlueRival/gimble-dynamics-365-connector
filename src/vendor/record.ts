@@ -3,7 +3,7 @@
 // webapi/query/select-columns (a lookup column is _name_value, with the table it points to in an annotation)
 // webapi/perform-conditional-operations-using-web-api (@odata.etag, the version of a record)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { RemoteId } from '@gimble/server';
+import { RemoteId } from '@gimble/core';
 import { z } from 'zod';
 
 /** A record id. */

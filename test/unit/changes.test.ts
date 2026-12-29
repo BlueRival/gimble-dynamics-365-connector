@@ -1,5 +1,5 @@
-import { RecordChange } from '@gimble/server';
-import { fail, type HttpClient } from '@gimble/server/connector';
+import { RecordChange } from '@gimble/core';
+import { fail, type HttpClient } from '@gimble/core/connector';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { changes } from '../../src/changes.js';

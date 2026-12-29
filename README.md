@@ -26,7 +26,7 @@ for the US government and China are not supported.
 ### 1. Install
 
 ```sh
-npm install @gimble/server @gimble/dynamics-365
+npm install @gimble/core @gimble/dynamics-365
 ```
 
 ### 2. Register an application
@@ -60,14 +60,14 @@ A client secret lasts at most 24 months. Make a new one and change `clientSecret
 
 ### 4. Link an account
 
-The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+The code of a link is the same for every CRM. The [functions of `@gimble/core`](https://github.com/BlueRival/gimble#functions)
 say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
 steps for you; its return address is `<publicUrl>/callback`.
 
 Setup first asks for the address of the environment, because one sign-in reaches one environment:
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/server';
+import { connect, continueSetup, startSetup } from '@gimble/core';
 import { dynamics365 } from '@gimble/dynamics-365';
 
 const options = { clientId: '...', clientSecret: '...' };

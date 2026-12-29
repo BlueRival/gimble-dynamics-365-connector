@@ -2,7 +2,7 @@
 // reference/entities/account
 // webapi/query/filter-rows (text comparisons ignore case; contains)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/server';
+import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -11,7 +11,7 @@ import {
   normalizeName,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { common, kept, readOnly, readWrite, required } from './features.js';
 import { accountSent, companyOf } from './map/company.js';
 import { quoted } from './query.js';

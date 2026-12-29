@@ -12,8 +12,8 @@ import {
   parseJson,
   TenantSettings,
   TenantSummary,
-} from '@gimble/server/connector';
-import { fakeClock } from '@gimble/server/testkit';
+} from '@gimble/core/connector';
+import { fakeClock } from '@gimble/core/testkit';
 
 /**
  * An HTTP client that answers each request with the next body in `bodies`, and keeps the requests. A null is an empty

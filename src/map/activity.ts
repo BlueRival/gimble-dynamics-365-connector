@@ -3,7 +3,7 @@
 // regardingobjectid_contact_task: the relationship ends in both tables) and annotation (objectid_account)
 // The pages show accounts and contacts. The names for leads and opportunities follow the same pattern (inferred).
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { ObjectType, RecordRef } from '@gimble/server';
+import type { ObjectType, RecordRef } from '@gimble/core';
 import { tableOf, tables } from '../tables.js';
 import type { Party } from '../vendor/party.js';
 import type { Row } from '../vendor/record.js';

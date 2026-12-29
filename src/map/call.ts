@@ -2,8 +2,8 @@
 // reference/entities/phonecall (directioncode true is outgoing; actualstart; scheduledstart;
 // actualdurationminutes, a whole number of minutes; phonenumber)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { Call, type CallUpdate, type JsonObject } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { Call, type CallUpdate, type JsonObject } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Row } from '../vendor/record.js';
 import { linksSent, linksWith, phonecallUnified, regarding } from './activity.js';
 import { baseOf, ownerSent } from './base.js';

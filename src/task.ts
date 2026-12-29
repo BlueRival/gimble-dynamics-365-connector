@@ -1,8 +1,8 @@
 // Tasks as unified tasks. Written from:
 // reference/entities/task (subject is required)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { Task, TaskCreate, TaskUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler, Outcome } from '@gimble/server/connector';
+import type { Task, TaskCreate, TaskUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler, Outcome } from '@gimble/core/connector';
 import { afterMaking } from './making.js';
 import { common, kept, maxLinks, readOnly, readWrite, required, unreadable } from './features.js';
 import { taskOf, taskSent } from './map/task.js';

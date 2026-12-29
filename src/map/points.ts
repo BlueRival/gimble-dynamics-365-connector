@@ -3,7 +3,7 @@
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/lead (telephone1 is the business phone,
 // telephone2 the other or home phone, mobilephone, fax; address1_line1 to address1_country, and the same for address2)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { Address, EmailAddress, type JsonObject, PhoneNumber } from '@gimble/server';
+import { Address, EmailAddress, type JsonObject, PhoneNumber } from '@gimble/core';
 import type { Row } from '../vendor/record.js';
 import { entry, invalid, merged, type Part, text } from './record.js';
 

@@ -1,8 +1,8 @@
 // Pipelines and their stages can only be read. Written from:
 // https://learn.microsoft.com/en-us/power-automate/developer/business-process-flows-code
 // (workflows with category 4, a business process flow, and type 1, its definition; processstages)
-import type { ListQuery, Page, Pipeline, RemoteId } from '@gimble/server';
-import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/server/connector';
+import type { ListQuery, Page, Pipeline, RemoteId } from '@gimble/core';
+import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/core/connector';
 import { readOnly } from './features.js';
 import { pipelinesOf, stagesIn } from './map/pipeline.js';
 import { selectAll } from './query.js';

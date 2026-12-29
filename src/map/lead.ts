@@ -3,8 +3,8 @@
 // disqualified; statuscode; parentcontactid, parentaccountid and
 // qualifyingopportunityid)
 // Whether qualifying a lead fills all three links is not stated. They are read on a qualified lead only.
-import { type JsonObject, Lead, type LeadUpdate } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type JsonObject, Lead, type LeadUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Row } from '../vendor/record.js';
 import { baseOf, baseUnified, ownerSent } from './base.js';
 import type { UnifiedFields } from './fields.js';

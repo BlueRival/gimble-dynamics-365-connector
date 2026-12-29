@@ -2,7 +2,7 @@
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/opportunity (name is required)
 // https://learn.microsoft.com/en-us/power-automate/developer/business-process-flows-code
 // (the stage is in the table of the flow; processid on a new record names the flow it starts in)
-import type { Deal, DealCreate, DealUpdate, JsonObject, Page, RemoteId, SearchQuery } from '@gimble/server';
+import type { Deal, DealCreate, DealUpdate, JsonObject, Page, RemoteId, SearchQuery } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -10,7 +10,7 @@ import {
   normalizeName,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { afterMaking } from './making.js';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { type Asked, bring, type Goal, goalOf, placesOf } from './flow.js';

@@ -6,8 +6,8 @@
 // webapi/query/select-columns (without $select, the answer holds every column)
 // webapi/query/join-tables ($expand, for the code of the currency)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { FieldKey, JsonObject, ListQuery, Page, RemoteId } from '@gimble/server';
-import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/server/connector';
+import type { FieldKey, JsonObject, ListQuery, Page, RemoteId } from '@gimble/core';
+import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { classify, messages } from './classify.js';
 import type { Relationship } from './map/links.js';

@@ -5,8 +5,8 @@
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/lead (parentcontactid and
 // parentaccountid; statuscode 3 is qualified)
 // An existing contact or company is set on the lead first. The name, date, owner and stage of the deal are set after.
-import type { JsonObject, LeadConvert, LeadConvertResult, RecordRef, RemoteId } from '@gimble/server';
-import { type CallContext, fail, type Outcome } from '@gimble/server/connector';
+import type { JsonObject, LeadConvert, LeadConvertResult, RecordRef, RemoteId } from '@gimble/core';
+import { type CallContext, fail, type Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { namespace } from './api.js';
 import { classify } from './classify.js';

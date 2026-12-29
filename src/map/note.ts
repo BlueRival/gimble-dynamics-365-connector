@@ -1,8 +1,8 @@
 // How annotations become unified notes and back, written from:
 // reference/entities/annotation (subject, up to 500 characters; notetext; objectid, the record it is on)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { type JsonObject, Note, type NoteUpdate } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type JsonObject, Note, type NoteUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Row } from '../vendor/record.js';
 import { linksOf, linksSent } from './activity.js';
 import { baseOf, ownerSent } from './base.js';

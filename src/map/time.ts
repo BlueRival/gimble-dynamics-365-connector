@@ -2,7 +2,7 @@
 // webapi/query/select-columns (2023-04-07T21:59:01Z)
 // behavior-format-date-time-attribute (a column with the behavior DateOnly holds a date)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { Instant, LocalDate } from '@gimble/server';
+import { Instant, LocalDate } from '@gimble/core';
 
 /** The instant of a date and time, absent when it is empty or not one. */
 export function instantOf(value: string | null | undefined): Instant | undefined {

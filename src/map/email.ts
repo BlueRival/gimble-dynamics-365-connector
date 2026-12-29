@@ -2,7 +2,7 @@
 // reference/entities/email (description, the body; directioncode true is outgoing; senton; sender)
 // activityparty-entity (2 is a to recipient, 3 a cc recipient)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { LoggedEmail } from '@gimble/server';
+import { LoggedEmail } from '@gimble/core';
 import type { Row } from '../vendor/record.js';
 import { linksOf } from './activity.js';
 import { baseOf } from './base.js';

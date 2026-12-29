@@ -1,4 +1,4 @@
-import { DealUpdate, type JsonObject, LeadConvert, RemoteId } from '@gimble/server';
+import { DealUpdate, type JsonObject, LeadConvert, RemoteId } from '@gimble/core';
 import { describe, expect, it } from 'vitest';
 import { deals } from '../../src/deal.js';
 import { convertLead } from '../../src/lead-convert.js';

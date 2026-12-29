@@ -1,7 +1,7 @@
 // Leads as unified leads. Written from:
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/lead (subject and lastname are required)
-import type { Lead, LeadCreate, LeadUpdate } from '@gimble/server';
-import type { FeatureOf, LeadHandler } from '@gimble/server/connector';
+import type { Lead, LeadCreate, LeadUpdate } from '@gimble/core';
+import type { FeatureOf, LeadHandler } from '@gimble/core/connector';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { convertLead } from './lead-convert.js';
 import { leadOf, leadSent } from './map/lead.js';

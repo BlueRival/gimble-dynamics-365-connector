@@ -8,8 +8,8 @@
 // mt607618(v=crm.8) (WinOpportunity and LoseOpportunity, with an opportunityclose and a
 // status)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { RemoteId } from '@gimble/server';
-import { type CallContext, fail, type Outcome } from '@gimble/server/connector';
+import { RemoteId } from '@gimble/core';
+import { type CallContext, fail, type Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { namespace } from './api.js';
 import { classify } from './classify.js';

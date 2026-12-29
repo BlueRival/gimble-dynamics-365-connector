@@ -1,8 +1,8 @@
 // Emails as unified emails, which can only be read. Written from:
 // reference/entities/email
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { maxLinks, readOnly, unreadable } from './features.js';
 import { emailOf } from './map/email.js';
 import { recordHandlers } from './records.js';
