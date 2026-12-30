@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.16 - 2026-12-30
+
+- Changed: the license is now the Apache License 2.0, which includes a patent grant. It was MIT. Versions up to 0.0.15 keep the MIT license.
+
 ## 0.0.15 - 2026-12-30
 
 - Breaking: `Dynamics365` replaces the earlier exports, and needs `@gimble/core` 0.0.208 or later.

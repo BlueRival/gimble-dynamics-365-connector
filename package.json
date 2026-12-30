@@ -1,6 +1,6 @@
 {
   "name": "@gimble/dynamics-365",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "type": "module",
   "description": "The Dynamics 365 Sales connector for Gimble.",
   "homepage": "https://bluerival.com/oss/gimble/crms#dynamics-365",
@@ -11,7 +11,7 @@
   "bugs": {
     "url": "https://github.com/BlueRival/gimble-dynamics-365-connector/issues"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "BlueRival Software",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
@@ -31,7 +31,8 @@
     "dist",
     "src",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "sideEffects": false,
   "engines": {

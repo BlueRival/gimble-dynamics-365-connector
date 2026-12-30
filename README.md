@@ -161,3 +161,10 @@ These are inferred from the documentation, or are not stated in it, and no call 
 - The status of the answer to a duplicate, and to a change of a record that is closed.
 
 Home page: https://bluerival.com/oss/gimble/crms#dynamics-365
+
+## License
+
+Apache License 2.0. If you need a different license, write to oss@bluerival.com and we will discuss the details.
+
+See [LICENSE](https://github.com/BlueRival/gimble-dynamics-365-connector/blob/main/LICENSE) and [NOTICE](https://github.com/BlueRival/gimble-dynamics-365-connector/blob/main/NOTICE). Versions up to 0.0.15 keep the MIT license
+they were released under.
