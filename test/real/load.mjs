@@ -1,6 +1,7 @@
-import { connect } from '@gimble/core';
-import { dynamics365 as connector } from '@gimble/dynamics-365';
+import { createCore } from '@gimble/core';
+import { Dynamics365 } from '@gimble/dynamics-365';
 
-if (typeof connector.configure !== 'function') throw new Error('The connector has no configure function.');
-if (typeof connect !== 'function') throw new Error('The core has no connect function.');
+if (new Dynamics365({ clientId: 'client-1', clientSecret: 'secret-1' }).name !== 'dynamics-365')
+  throw new Error('The connector has no name.');
+if (typeof createCore !== 'function') throw new Error('The core has no createCore function.');
 console.log('Loaded with import.');

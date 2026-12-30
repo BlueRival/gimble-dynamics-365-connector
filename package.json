@@ -3,7 +3,7 @@
   "version": "0.0.14",
   "type": "module",
   "description": "The Dynamics 365 Sales connector for Gimble.",
-  "homepage": "https://bluerival.com/oss/gimble/dynamics-365",
+  "homepage": "https://bluerival.com/oss/gimble/crms#dynamics-365",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/gimble-dynamics-365-connector.git"
@@ -57,11 +57,11 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@gimble/core": ">=0.0.204 <0.1.0"
+    "@gimble/core": ">=0.0.208 <0.1.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
-    "@gimble/core": "0.0.204",
+    "@gimble/core": "0.0.208",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^5.0.1",

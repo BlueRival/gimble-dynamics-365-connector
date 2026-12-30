@@ -1,6 +1,6 @@
 // Reports a string or template text that names a vendor. Text in a connector's or core's code can reach the client,
 // and the client never learns which CRM is behind its connection. Names in comments and identifiers are allowed;
-// the few files that speak to the operator (manifest, setup, option errors) are left out in the lint config.
+// the few files that speak to the operator (the profile, with the names and questions of the sign-in) are left out in the lint config.
 
 export const noVendorName = {
   meta: {

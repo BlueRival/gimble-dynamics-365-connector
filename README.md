@@ -10,7 +10,7 @@
 
 **The Dynamics 365 Sales connector of [gimble](https://github.com/BlueRival/gimble), which puts one interface in front of many CRM systems.**
 
-[Documentation](https://bluerival.com/oss/gimble/dynamics-365) &middot; [Change log](https://github.com/BlueRival/gimble-dynamics-365-connector/blob/main/CHANGELOG.md)
+[Documentation](https://bluerival.com/oss/gimble/crms#dynamics-365) &middot; [Change log](https://github.com/BlueRival/gimble-dynamics-365-connector/blob/main/CHANGELOG.md)
 
 <br clear="right">
 
@@ -22,7 +22,7 @@ for the US government and China are not supported.
 ### 1. Install
 
 ```sh
-npm install @gimble/core @gimble/dynamics-365
+npm install @gimble/core @gimble/dynamics-365 @gimble/express @gimble/storage-postgres
 ```
 
 ### 2. Register an application
@@ -37,7 +37,8 @@ From Microsoft: [Register an application](https://learn.microsoft.com/en-us/entr
 2. Enter a name. Under **Supported account types**, choose **Multiple Entra ID tenants**, so that customers can sign in. Select
    **Register**.
 3. Copy the **Application (client) ID** from the overview page.
-4. Open **Authentication**, select **Add Redirect URI**, choose **Web**, and enter your return address.
+4. Open **Authentication**, select **Add Redirect URI**, choose **Web**, and enter the `publicUrl` of your transport, then
+   `/dynamics-365/return`, such as `https://app.example.com/api/crm/dynamics-365/return`.
 5. Open **API permissions**, select **Add a permission**, then the tab **APIs my organization uses**. Search for `Dataverse`,
    choose **Delegated permissions**, select `user_impersonation`, and add it.
 6. Open **Certificates & secrets**, **Client secrets**, and select **New client secret**. Copy its **Value** at once: it is
@@ -47,52 +48,63 @@ A client secret lasts at most 24 months. Make a new one and change `clientSecret
 
 ### 3. Options
 
-| Option           | Required | What it is                                                                                      |
-| ---------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `clientId`       | yes      | The application (client) id.                                                                    |
-| `clientSecret`   | yes      | The value of a client secret, not its id.                                                       |
-| `defaultVersion` | no       | The version of the vendor's API for new connections. There is one so far, which is the default. |
-| `timeoutMs`      | no       | How long a request may take, in milliseconds. The default is 30,000.                            |
+`new Dynamics365(options)` takes these.
 
-### 4. Link an account
+| Option           | Required | What it is                                                                                        |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `clientId`       | yes      | The application (client) id.                                                                      |
+| `clientSecret`   | yes      | The value of a client secret, not its id.                                                         |
+| `defaultVersion` | no       | The version of Dynamics 365's API for new connections. There is one so far, which is the default. |
+| `limits`         | no       | The request limits, in place of the ones under [Request limits](#request-limits).                 |
+| `timeoutMs`      | no       | How long one try of a request may take, in milliseconds. The default is 30,000.                   |
 
-The code of a link is the same for every CRM. The [functions of `@gimble/core`](https://github.com/BlueRival/gimble#functions)
-say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
-steps for you; its return address is `<publicUrl>/callback`.
-
-Setup first asks for the address of the environment, because one sign-in reaches one environment:
+### 4. Add it to the core
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/core';
-import { dynamics365 } from '@gimble/dynamics-365';
+import { createCore } from '@gimble/core';
+import { ExpressTransport } from '@gimble/express';
+import { Dynamics365 } from '@gimble/dynamics-365';
+import { PostgresStorage } from '@gimble/storage-postgres';
 
-const options = { clientId: '...', clientSecret: '...' };
-const returnUrl = 'https://app.example.com/crm/callback';
-
-let step = await startSetup({ connector: dynamics365, options, returnUrl });
-// { ok: true, value: { kind: 'form', setup: '...', fields: [...] } }
-if (step.ok)
-  step = await continueSetup({
-    connector: dynamics365,
-    options,
-    setup: step.value.setup,
-    input: { environmentUrl: 'https://example.crm.dynamics.com' },
-  });
-// { ok: true, value: { kind: 'redirect', setup: '...', url: 'https://...' } }: send the browser to `url`
-
-// At the return address, with the `setup` you kept and the query of the request:
-const ready = await continueSetup({
-  connector: dynamics365,
-  options,
-  setup,
-  input: Object.fromEntries(url.searchParams),
+const core = createCore({
+  encryptionKey: process.env.GIMBLE_KEY,
+  storage: new PostgresStorage({ url: process.env.DATABASE_URL }),
+  transport: new ExpressTransport({
+    app,
+    publicUrl: 'https://app.example.com/api/crm',
+    userId: (request) => request.session.userId,
+  }),
+  connectors: [new Dynamics365({ clientId: '...', clientSecret: '...' })],
 });
-// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
-
-const opened = await connect({ connector: dynamics365, options, connection, update });
+await core.start();
+const dynamics = core.connector('dynamics-365');
 ```
 
-### 5. What your customer does
+### 5. Link an account
+
+One sign-in reaches one environment, so ask the person for its address first. Send the person to `url`, and keep `id` with your customer:
+
+```js
+const { id, url } = await dynamics.auth.oauth.create({
+  userId: request.session.userId,
+  successUrl: 'https://app.example.com/crm/linked',
+  failureUrl: 'https://app.example.com/crm/not-linked',
+  values: { environmentUrl: 'https://example.crm.dynamics.com' },
+});
+```
+
+An address that is not one of a Dynamics 365 environment starts no sign-in: `create` throws a `UsageError` that says so.
+
+Then read and write:
+
+```js
+const crm = await dynamics.connect(id);
+const page = await crm.contacts.list({ pageSize: 50 });
+```
+
+What each of these does is in the [README of `@gimble/core`](https://github.com/BlueRival/gimble#readme).
+
+### 6. What your customer does
 
 They enter the address that their browser shows when Dynamics 365 Sales is open, sign in with their work account, and approve
 the app. In an organization that does not let users approve apps, an admin has to approve it. The link has the rights of the
@@ -100,13 +112,11 @@ user who signed in.
 
 Microsoft replaces the refresh token on every refresh, and has no address that revokes one.
 
-To receive changes, see [Changes](#changes).
-
 ## Request limits
 
 The connector paces requests to Microsoft's limits for one user: 6,000 in five minutes, and 50 at a time of the 52
 allowed. Microsoft also limits the time that requests take to run. The connector does not pace that; it waits as long as
-Microsoft asks and tries again.
+Microsoft asks and tries again. The option `limits` replaces both limits.
 
 ## Objects
 
@@ -137,16 +147,6 @@ Microsoft asks and tries again.
 - Deleted records are not listed, since Microsoft reports them only to a client that keeps a token between calls.
 - Settings: the base currency of the organization. A record keeps all its amounts in one currency.
 
-## Changes
-
-`crm.changes.watch` registers a webhook in the environment, with one step for each table and kind of change, and
-`crm.changes.stop` removes them. Every object is reported when it is created, updated or deleted, except pipelines, which
-are not reported, and users, who are not deleted.
-
-- The user who signed in must be allowed to register webhooks. Most users are not.
-- Starting a watch sends up to three requests for each object, and two more.
-- Dynamics 365 tries a request again only once, and only when the network fails. So list with `modifiedSince` too.
-
 ## Not yet checked against a Dynamics 365 Sales environment
 
 These are inferred from the documentation, or are not stated in it, and no call to the CRM has confirmed them:
@@ -159,7 +159,5 @@ These are inferred from the documentation, or are not stated in it, and no call 
 - How attendees are written, and how the times of an all-day meeting are kept.
 - Whether the table a lookup points to is named for a lookup with only one possible table.
 - The status of the answer to a duplicate, and to a change of a record that is closed.
-- What registering a webhook needs, which role allows it, and whether the address keeps its own query.
-- Whether moving a deal in its flow is reported as an update of the deal.
 
-Home page: https://bluerival.com/oss/gimble/dynamics-365
+Home page: https://bluerival.com/oss/gimble/crms#dynamics-365

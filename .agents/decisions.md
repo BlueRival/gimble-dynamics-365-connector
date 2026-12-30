@@ -7,18 +7,19 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - API: the Dataverse Web API (OData 4.0), version `v9.2` pinned in one constant. `apiBase` is
   `https://<org>.api.<region>.dynamics.com/api/data/v9.2`. Every request sends `Accept: application/json`,
   `OData-MaxVersion: 4.0` and `OData-Version: 4.0`.
-- Auth: `authorization_code` through Microsoft Entra ID (v2.0 endpoints at `login.microsoftonline.com`, authority
+- Sign-in: `oauth` only. Microsoft sends `state` back with the code (its page on the code flow, read on 2026-12-30). The
+  page shows `error` and `error_description` for a refusal and does not say whether `state` comes with them. It goes through Microsoft Entra ID (v2.0 endpoints at `login.microsoftonline.com`, authority
   `organizations`), as a confidential client with a client secret. `pkce: true` (S256; Entra recommends it for every
   client). Scopes: `<environment URL>/user_impersonation`, `offline_access`, `openid`. Access tokens last 60 to 90
-  minutes. Refresh tokens last 90 days and are replaced on every use (`refreshTokenRotation: 'every_refresh'`).
-  There is no revoke endpoint, so `revoke` is absent. Client credentials (an application user) come later with that
-  grant type (roadmap).
-- Environment: one access token reaches one environment, and the scope must name it before sign-in. It is a setup
-  input, `environmentUrl` (connector contract section 3). The connector accepts only
+  minutes. Refresh tokens last 90 days and are replaced on every use.
+  There is no revoke endpoint, so `revoke` is absent. Client credentials (an application user) come later
+  (https://github.com/BlueRival/gimble/issues/492).
+- Environment: one access token reaches one environment, and the scope must name it before sign-in. It is the
+  question `environmentUrl` of the sign-in. The connector accepts only
   `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it. Finding a user's
   environments through the Global Discovery Service comes later: the scope it needs and whether one refresh token
   serves several environments are unsettled.
-- Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI`. `credentials.attributes` holds
+- One organization per sign-in. `tenant.tenantId` is the organization id from `WhoAmI`. `credentials.attributes` holds
   `environmentUrl`, from which the API address is made.
 - allowedHosts: `login.microsoftonline.com` and `*.dynamics.com`. Sovereign clouds (US government, China, the
   `microsoftdynamics.*` hosts) are not in version 1.
@@ -102,10 +103,11 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
   to one table; which status a duplicate returns (412 or 500), and a change of a closed record.
 
-- Changes: proof `watch`, with one service endpoint of the kind webhook for each watch and one asynchronous step for each
+- Webhooks are for version 2 of gimble (https://github.com/BlueRival/gimble/issues/80). The connector read them until
+  0.0.14, whose `src/changes.ts` holds the working code. How it worked: one service endpoint of the kind webhook for each watch and one asynchronous step for each
   table and message (`Create`, `Update`, `Delete`; a user has no delete). The secret of the watch is the webhook key,
   which comes back as `code` in the address. A step needs the id of its message and message filter, so `start` reads those
   first. Deleting the endpoint deletes its steps. Pipelines have no changes, and a merge arrives as an update.
-- Unsettled for changes: whether the address keeps its own query next to `code`; which other columns a service endpoint
+- Unsettled for webhooks: whether the address keeps its own query next to `code`; which other columns a service endpoint
   and a step need; whether a filter on `primaryobjecttypecode` takes the logical name; which security role may register
   them (Microsoft's pages for the two tables do not say); whether moving a deal in its flow sends an update of the deal.
