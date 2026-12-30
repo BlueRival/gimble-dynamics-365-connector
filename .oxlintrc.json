@@ -159,12 +159,12 @@
       }
     },
     {
-      // Text in core and connectors may reach the client, which never learns which CRM it has. The manifest and the
-      // setup fields name the CRM on purpose: the operator and the person linking an account need it. Zoho's name is
+      // Text in core and connectors may reach the client, which never learns which CRM it has. The profile and
+      // the questions of a sign-in name the CRM on purpose: the operator and the person linking an account need it. Zoho's name is
       // also in its scopes and its token header, which are in api.ts and never in a text for the client. So is
       // Microsoft's, in the namespace of the API's own names.
       "files": ["src/**/*.ts"],
-      "excludeFiles": ["src/manifest.ts", "src/setup.ts", "src/api.ts"],
+      "excludeFiles": ["src/profile.ts", "src/api.ts"],
       "rules": {
         "gimble/no-vendor-name": [
           "error",

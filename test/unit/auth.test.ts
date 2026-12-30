@@ -1,27 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { authFor } from '../../src/auth.js';
 import { classify, classifyToken } from '../../src/classify.js';
-import { setup } from '../../src/setup.js';
 import { authContext, fakeHttp } from './http.js';
 
 const environmentUrl = 'https://example.crm4.dynamics.com';
 const attributes = { environmentUrl };
 const made = authFor({ clientId: 'client-1', clientSecret: 'secret-1' });
-if (!made.authorizationUrl || !made.exchange || !made.refresh) throw new Error('oauth');
-const auth = { url: made.authorizationUrl, exchange: made.exchange, refresh: made.refresh };
+if (!made.oauth || !made.refresh) throw new Error('oauth');
+const auth = { ...made.oauth, refresh: made.refresh };
 const scope = `${environmentUrl}/user_impersonation`;
 const token = { access_token: 'access-1', refresh_token: 'refresh-2', expires_in: 3600, scope };
 const who = { OrganizationId: '0A1B2C3D-1111-4222-8333-444455556666', UserId: 'x', BusinessUnitId: 'y' };
-const back = { redirectUri: 'https://a.test/cb', callbackParams: { code: 'code-1' }, attributes };
+const back = { returnUrl: 'https://a.test/cb', returned: { code: 'code-1' }, values: { environmentUrl } };
 
-describe('setup', () => {
-  it('takes the address of any page of an environment', () => {
-    for (const typed of [`${environmentUrl}/main.aspx?appid=1`, ' example.crm4.dynamics.com ', environmentUrl]) {
-      expect(setup.plan({ environmentUrl: typed })).toEqual({
-        ok: true,
-        value: { kind: 'authorization_code', attributes },
-      });
-    }
+/** The sign-in page for the address that a person typed. */
+const page = (typed: string) => {
+  const values = { environmentUrl: typed };
+  return auth.authorizationUrl({ returnUrl: 'https://a.test/cb', state: 's1', pkceChallenge: 'c1', values });
+};
+const scopeAt = (typed: string) => {
+  const made = page(typed);
+  return made.ok ? new URL(made.value).searchParams.get('scope') : made.error.code;
+};
+
+describe('the address of an environment', () => {
+  it('can be the address of any page of it', () => {
+    const typed = [`${environmentUrl}/main.aspx?appid=1`, ' example.crm4.dynamics.com ', environmentUrl];
+    expect(typed.map(scopeAt)).toEqual(typed.map(() => `${scope} offline_access openid`));
   });
 
   it.each([
@@ -31,15 +36,18 @@ describe('setup', () => {
     'https://evil.test/example.crm4.dynamics.com',
     'https://example.crm4.dynamics.com:8443',
     'https://user@evil.test',
-  ])('refuses the address "%s"', (typed) => {
-    const got = setup.plan({ environmentUrl: typed });
+  ])('is refused when it is "%s"', (typed) => {
+    const got = page(typed);
     expect(got.ok ? undefined : got.error.issues?.[0]?.path).toBe('environmentUrl');
   });
 });
 
 describe('auth', () => {
   it('asks for the environment, a refresh token and PKCE', () => {
-    const url = new URL(auth.url({ redirectUri: 'https://a.test/cb', state: 's1', pkceChallenge: 'c1', attributes }));
+    const made = page(environmentUrl);
+    const url = new URL(made.ok ? made.value : '');
+    expect(auth.pkce).toBe(true);
+    expect(auth.fields.map(({ key }) => key)).toEqual(['environmentUrl']);
     expect(url.origin + url.pathname).toBe('https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize');
     expect(url.searchParams.get('scope')).toBe(`${scope} offline_access openid`);
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');
@@ -53,7 +61,7 @@ describe('auth', () => {
       url: 'https://example.api.crm4.dynamics.com/api/data/v9.2/WhoAmI',
       headers: { authorization: 'Bearer access-1', 'odata-version': '4.0' },
     });
-    expect(got).toMatchObject({ ok: true, value: { tenants: [{ tenantId: '0a1b2c3d-1111-4222-8333-444455556666' }] } });
+    expect(got).toMatchObject({ ok: true, value: { tenant: { tenantId: '0a1b2c3d-1111-4222-8333-444455556666' } } });
   });
 
   it('keeps the environment and the new refresh token on a refresh', async () => {
@@ -71,7 +79,7 @@ describe('auth', () => {
     const { http, sent } = fakeHttp([]);
     const got = await auth.exchange(authContext(http), {
       ...back,
-      attributes: { environmentUrl: 'https://evil.test' },
+      values: { environmentUrl: 'https://evil.test' },
     });
     expect(got.ok || got.error.code).toBe('auth_required');
     expect(sent).toEqual([]);

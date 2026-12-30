@@ -18,7 +18,7 @@ import { companies } from '../../src/company.js';
 import { contacts } from '../../src/contact.js';
 import { deals } from '../../src/deal.js';
 import { fields } from '../../src/fields.js';
-import { dynamics365 } from '../../src/index.js';
+import { Dynamics365 } from '../../src/index.js';
 import { leads } from '../../src/lead.js';
 import { meetings } from '../../src/meeting.js';
 import { notes } from '../../src/note.js';
@@ -56,7 +56,7 @@ const company = { objectType: 'company', id: guid(10) } as const;
 
 describe('options', () => {
   it('refuses options without a client secret', () => {
-    expect(() => dynamics365.configure({ clientId: 'client-1' })).toThrow(UsageError);
+    expect(() => new Dynamics365({ clientId: 'client-1', clientSecret: '' })).toThrow(UsageError);
   });
 });
 

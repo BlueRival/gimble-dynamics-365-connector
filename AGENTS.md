@@ -10,7 +10,7 @@ https://github.com/BlueRival/gimble, and the rules in its AGENTS.md hold here to
 - Retries, rate limiting, token refresh, paging and the check of the output are the work of the core, never of this package.
 - Never guess a specific of the vendor's API: read the vendor's page first. A specific that no page states is settled by
   a call against a test account.
-- The text that a client can read never names the CRM. `src/manifest.ts` and `src/setup.ts` may.
+- The text that a client can read never names the CRM. `src/profile.ts` may.
 - No secrets, account ids or data of real people in code, fixtures or tests.
 - The major and minor version are those of the core that the connector works with.
 
