@@ -11,7 +11,7 @@ import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/
 import { z } from 'zod';
 import { classify, messages } from './classify.js';
 import type { Relationship } from './map/links.js';
-import { type AnyChanges, changesLink, columnOf, currenciesNamed, invalid, type View } from './map/record.js';
+import { type AnyChanges, changesLink, columnOf, currenciesNamed, invalid, isColumn, type View } from './map/record.js';
 import { type Query, request, selectAll, selectPage, sending } from './query.js';
 import { type Table, tables } from './tables.js';
 import { Relationships } from './vendor/field.js';
@@ -72,7 +72,7 @@ function selectOf(columns: ReadonlySet<string>): Query {
 
 /** The columns and the related rows to read. */
 function shapeOf({ columns, expand, fields }: AnyKind, { definitions }: View): Query {
-  const every = new Set(['createdon', 'modifiedon', ...columns, ...definitions.map(columnOf)]);
+  const every = new Set(['createdon', 'modifiedon', ...columns, ...definitions.filter(isColumn).map(columnOf)]);
   const currency = fields === false ? undefined : 'transactioncurrencyid($select=isocurrencycode)';
   const related = [currency, expand].filter((each) => each !== undefined);
   return { ...selectOf(every), ...(related.length === 0 ? {} : { $expand: related.join(',') }) };

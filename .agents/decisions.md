@@ -41,6 +41,13 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     (https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/opportunityclose). `actualclosedate` and
     `actualend` are dates without a time in the reference; in a trial environment `actualend` had a time. This costs one
     more request for each page with closed deals.
+    `lostReason` is `statuscode` of a lost deal. `LoseOpportunity` takes it as `Status`, and a `PATCH` of `statuscode`
+    alone changes it on a deal that is lost (seen in a trial environment, 2026-12-31). Its options are the statuses
+    whose `State` is 2, in a field of their own, `statuscode.lost`, since `statuscode` also has the statuses of open and
+    won deals and stays a custom field that is read. `source` is `leadsourcecode` of the lead in `originatingleadid`,
+    read with `$expand`, since the opportunity has no source of its own. Its options are those of the lead, in the field
+    `originatingleadid.leadsourcecode`, which costs one request more when the fields are read. A key with a dot is no
+    column, and is never sent to the vendor.
   - pipeline: each business process flow on opportunities, or on leads with stages for opportunities, is one pipeline;
     one that is not in use is archived. Its process stages are the stages, by `stagecategory` (the docs state no
     order). Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. The pipeline `default`

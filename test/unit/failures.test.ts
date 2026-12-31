@@ -95,6 +95,7 @@ const calls: readonly (readonly [string, readonly object[], Call])[] = [
   ['the new place in a flow', [flows, stages, open, tables, { value: [] }], move],
   ['the path of a move', [flows, stages, open, tables, { value: [place] }], move],
   ['the fields', [], (ctx) => fields.list(ctx, 'contact')],
+  ['the sources in the fields of a deal', Array(10).fill({ value: [] }), (ctx) => fields.list(ctx, 'deal')],
   ['the settings', [], (ctx) => fields.settings(ctx)],
 ];
 

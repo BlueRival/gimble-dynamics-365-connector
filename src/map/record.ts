@@ -78,6 +78,9 @@ export const linkedType = (record: Row, key: string) => objectTypeOf(text(record
 export const columnOf = ({ key, type }: Pick<FieldDefinition, 'key' | 'type'>) =>
   type === 'reference' || type === 'user' ? lookupColumn(key) : key;
 
+/** Whether a field is a column of its table. The key of one that is not has a dot. */
+export const isColumn = ({ key }: Pick<FieldDefinition, 'key'>) => !key.includes('.');
+
 const Held = z.looseObject({ isocurrencycode: Currency });
 
 /** The currency of the amounts of a record: its own, else that of the organization. */

@@ -11,12 +11,12 @@ import { classify } from './classify.js';
 import { appointmentUnified, phonecallUnified, taskUnified } from './map/activity.js';
 import { accountUnified } from './map/organization.js';
 import { contactUnified } from './map/contact.js';
-import { opportunityUnified } from './map/deal.js';
+import { derivedUnified, opportunityUnified, reasonKey, sourceKey } from './map/deal.js';
 import { definitionOf, isField } from './map/fields.js';
 import { leadUnified } from './map/lead.js';
 import { type Query, request, selectAll } from './query.js';
 import { tables } from './tables.js';
-import { type Column, Columns } from './vendor/field.js';
+import { Column, Columns } from './vendor/field.js';
 
 const sources = {
   organization: accountUnified,
@@ -59,7 +59,33 @@ const reads: readonly (readonly [type: string | undefined, query: Query])[] = [
   ['Status', options],
 ];
 
-async function fieldsOf(ctx: FieldsContext, objectType: keyof typeof sources): Promise<Outcome<Page<FieldDefinition>>> {
+const none = { ok: true, value: [] } as const;
+/** The state of a lost opportunity. */
+const lost = 2;
+
+/** The fields of a deal that are no columns of its table: its lost reasons, and the source of its lead. */
+async function derivedOf(ctx: FieldsContext, status: Column | undefined): Promise<Outcome<readonly FieldDefinition[]>> {
+  const address = `EntityDefinitions(LogicalName='${tables.lead.name}')/Attributes(LogicalName='leadsourcecode')`;
+  const query = { $select: common, $expand: 'OptionSet' };
+  const target = request(ctx, 'fields.deal', `${address}/${namespace}.PicklistAttributeMetadata`);
+  const got = await ctx.http.json({ ...target, query }, Column, classify);
+  if (!got.ok) return got;
+  const source: Column = {
+    ...got.value.value,
+    LogicalName: sourceKey,
+    IsValidForCreate: false,
+    IsValidForUpdate: false,
+  };
+  const reasons = (status?.OptionSet?.Options ?? []).filter(({ State }) => State === lost);
+  const reason = status === undefined ? [] : [{ ...status, LogicalName: reasonKey, OptionSet: { Options: reasons } }];
+  return { ok: true, value: [...reason, source].map((column) => definitionOf('deal', column, derivedUnified)) };
+}
+
+/** The columns of a table, each with what only its type has. */
+async function columnsOf(
+  ctx: FieldsContext,
+  objectType: keyof typeof sources,
+): Promise<Outcome<ReadonlyMap<string, Column>>> {
   const path = `EntityDefinitions(LogicalName='${tables[objectType].name}')/Attributes`;
   const columns = new Map<string, Column>();
   for (const [type, query] of reads) {
@@ -71,8 +97,17 @@ async function fieldsOf(ctx: FieldsContext, objectType: keyof typeof sources): P
       if (type === undefined || before !== undefined) columns.set(column.LogicalName, { ...before, ...column });
     }
   }
-  const items = [...columns.values()].filter(isField);
-  return { ok: true, value: { items: items.map((column) => definitionOf(objectType, column, sources[objectType])) } };
+  return { ok: true, value: columns };
+}
+
+async function fieldsOf(ctx: FieldsContext, objectType: keyof typeof sources): Promise<Outcome<Page<FieldDefinition>>> {
+  const columns = await columnsOf(ctx, objectType);
+  if (!columns.ok) return columns;
+  const derived = objectType === 'deal' ? await derivedOf(ctx, columns.value.get('statuscode')) : none;
+  if (!derived.ok) return derived;
+  const own = [...columns.value.values()].filter(isField);
+  const items = own.map((column) => definitionOf(objectType, column, sources[objectType]));
+  return { ok: true, value: { items: [...items, ...derived.value] } };
 }
 
 const Organization = z.looseObject({

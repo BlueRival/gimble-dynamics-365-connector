@@ -2,7 +2,7 @@
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/opportunity (statecode 0 open, 1 won, 2
 // lost; estimatedvalue, which the vendor works out from the products unless
 // isrevenuesystemcalculated is false; estimatedclosedate; actualclosedate; closeprobability; parentaccountid and
-// parentcontactid)
+// parentcontactid; statuscode, whose statuses of a lost deal are the lost reasons; originatingleadid, the lead)
 import { Deal, type DealUpdate, Decimal, type JsonObject, RemoteId } from '@gimble/core';
 import type { Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
@@ -11,7 +11,7 @@ import type { Row } from '../vendor/record.js';
 import { baseOf, baseUnified, ownerSent } from './base.js';
 import type { UnifiedFields } from './fields.js';
 import { fieldLinkSent, type Relationship } from './links.js';
-import { endStage, outsidePlace } from './pipeline.js';
+import { endStage, isLostStage, outsidePlace } from './pipeline.js';
 import {
   amountAt,
   clearedSent,
@@ -22,6 +22,8 @@ import {
   joinParts,
   linkedId,
   numberAt,
+  optionAt,
+  optionSent,
   type Part,
   text,
   type View,
@@ -44,6 +46,12 @@ export const opportunityUnified: UnifiedFields = {
   parentcontactid: 'contactIds',
   statecode: 'outcome',
 };
+
+/** The fields that are not columns of an opportunity: a part of its status, and the source of its lead. */
+export const reasonKey = 'statuscode.lost';
+export const sourceKey = 'originatingleadid.leadsourcecode';
+export const derivedUnified: UnifiedFields = { [reasonKey]: 'lostReason', [sourceKey]: 'source' };
+const Lead = z.looseObject({ leadsourcecode: z.number().int() });
 
 /** The place of an opportunity in its flow, which deal.ts adds to the row. */
 export const placeColumn = 'gimble.place';
@@ -73,6 +81,8 @@ export function dealOf(record: Row, view: View): Deal {
     ...entry('closeDate', closed ?? dateOf(text(record, 'estimatedclosedate'))),
     ...entry('organizationId', linkedId(record, 'parentaccountid')),
     ...place,
+    ...entry('lostReason', place.outcome === 'lost' ? optionAt(record, 'statuscode') : undefined),
+    ...entry('source', Lead.safeParse(record['originatingleadid']).data?.leadsourcecode.toString()),
     ...entry('closedAt', instantOf(text(record, closingColumn))),
     contactIds: contact === undefined ? [] : [contact],
     status: 'active',
@@ -85,6 +95,18 @@ function contactSent(contactIds: DealUpdate['contactIds']): Part {
   if (rest.length > 0) return invalid('contactIds', 'This CRM links one contact to a deal. Send at most one.');
   if (first === undefined) return { ok: true, value: { parentcontactid: null } };
   return fieldLinkSent('contactIds.0', 'parentcontactid', { table: tables.contact, id: first });
+}
+
+/** The lost reason of a deal that is lost already. With a lost stage it goes along when the deal is lost. */
+function reasonSent({ lostReason, stageId }: DealUpdate, { definitions }: View): Part {
+  if (lostReason === undefined) return { ok: true, value: {} };
+  const reasons = definitions.find(({ key }) => key === reasonKey)?.options ?? [];
+  if (!reasons.some(({ key }) => key === lostReason)) {
+    return invalid('lostReason', 'This CRM account has no such option. The field definition lists the options.');
+  }
+  if (stageId === undefined) return optionSent('lostReason', 'statuscode', lostReason);
+  if (isLostStage(stageId)) return { ok: true, value: {} };
+  return invalid('lostReason', 'This CRM keeps a lost reason only on a lost deal. Send it with a lost stage.');
 }
 
 function amountSent(amount: DealUpdate['amount']): JsonObject {
@@ -107,6 +129,7 @@ export function dealSent(changes: DealUpdate, view: View, clear: readonly string
     probabilitySent(changes.probability),
     fieldLinkSent('organizationId', 'parentaccountid', { table: tables.organization, id: changes.organizationId }),
     contactSent(changes.contactIds),
+    reasonSent(changes, view),
     ownerSent(changes.ownerId),
     customSent(changes, view),
     currencySent(view, changes),

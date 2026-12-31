@@ -13,7 +13,7 @@ import {
 } from '@gimble/core/connector';
 import { closingsOf } from './deal-closing.js';
 import { afterMaking } from './making.js';
-import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
+import { common, kept, readOnly, readWrite, required } from './features.js';
 import { type Asked, bring, type Goal, goalOf, placeForNew, placesOf } from './flow.js';
 import { closingColumn, dealOf, dealSent, outcomeOf, placeColumn } from './map/deal.js';
 import { noFlow } from './map/pipeline.js';
@@ -53,7 +53,8 @@ const handlers = recordHandlers<Deal, Write>({
   objectType: 'deal',
   read: dealOf,
   sent,
-  columns: ['statecode', 'actualclosedate'],
+  columns: ['statecode', 'statuscode', 'actualclosedate'],
+  expand: 'originatingleadid($select=leadsourcecode)',
   // The ids of a page go into one address, once for each flow.
   maxPage: 200,
   complete: withPlaces,
@@ -135,10 +136,10 @@ export const dealFeatures: FeatureOf<'deal'> = {
     amount: readWrite,
     probability: readWrite,
     closeDate: readWrite,
-    lostReason: unreadable,
+    lostReason: kept,
     organizationId: readWrite,
     ownerId: kept,
-    source: unreadable,
+    source: readOnly,
     pipelineId: kept,
     stageId: kept,
     outcome: readOnly,

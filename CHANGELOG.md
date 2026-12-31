@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.5 - 2026-12-31
+
+- Deals: `lostReason` can be read and written, and `source` can be read.
+
 ## 0.1.4 - 2026-12-31
 
 - Deals: a move to the pipeline `default`, or a create in it, takes the deal out of its flows.

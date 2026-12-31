@@ -197,6 +197,29 @@
             }
           },
           {
+            "LogicalName": "statuscode",
+            "AttributeType": "Status",
+            "AttributeTypeName": {
+              "Value": "StatusType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Statuscode",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
             "LogicalName": "createdon",
             "AttributeType": "DateTime",
             "AttributeTypeName": {
@@ -482,7 +505,120 @@
     {
       "status": 200,
       "body": {
-        "value": []
+        "value": [
+          {
+            "LogicalName": "statuscode",
+            "OptionSet": {
+              "Options": [
+                {
+                  "Value": 1,
+                  "State": 0,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "In Progress",
+                      "LanguageCode": 1033
+                    }
+                  }
+                },
+                {
+                  "Value": 2,
+                  "State": 0,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "On Hold",
+                      "LanguageCode": 1033
+                    }
+                  }
+                },
+                {
+                  "Value": 3,
+                  "State": 1,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "Won",
+                      "LanguageCode": 1033
+                    }
+                  }
+                },
+                {
+                  "Value": 4,
+                  "State": 2,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "Canceled",
+                      "LanguageCode": 1033
+                    }
+                  }
+                },
+                {
+                  "Value": 5,
+                  "State": 2,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "Out-Sold",
+                      "LanguageCode": 1033
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "LogicalName": "leadsourcecode",
+        "AttributeType": "Picklist",
+        "AttributeTypeName": {
+          "Value": "PicklistType"
+        },
+        "AttributeOf": null,
+        "IsCustomAttribute": false,
+        "IsValidForRead": true,
+        "IsValidForCreate": true,
+        "IsValidForUpdate": true,
+        "RequiredLevel": {
+          "Value": "None",
+          "CanBeChanged": true
+        },
+        "DisplayName": {
+          "LocalizedLabels": [],
+          "UserLocalizedLabel": {
+            "Label": "Lead Source",
+            "LanguageCode": 1033
+          }
+        },
+        "OptionSet": {
+          "Options": [
+            {
+              "Value": 1,
+              "Label": {
+                "LocalizedLabels": [],
+                "UserLocalizedLabel": {
+                  "Label": "Advertisement",
+                  "LanguageCode": 1033
+                }
+              }
+            },
+            {
+              "Value": 8,
+              "Label": {
+                "LocalizedLabels": [],
+                "UserLocalizedLabel": {
+                  "Label": "Web",
+                  "LanguageCode": 1033
+                }
+              }
+            }
+          ]
+        }
       }
     }
   ],
@@ -577,6 +713,47 @@
     },
     {
       "objectType": "deal",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "key": "statuscode",
+      "label": "Statuscode",
+      "readOnly": true,
+      "options": [
+        {
+          "key": "1",
+          "label": "In Progress",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "2",
+          "label": "On Hold",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "3",
+          "label": "Won",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "4",
+          "label": "Canceled",
+          "active": true,
+          "order": 3
+        },
+        {
+          "key": "5",
+          "label": "Out-Sold",
+          "active": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
       "key": "createdon",
       "label": "Createdon",
       "type": "datetime",
@@ -645,6 +822,54 @@
       "custom": true,
       "required": false,
       "readOnly": false
+    },
+    {
+      "objectType": "deal",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "key": "statuscode.lost",
+      "label": "Statuscode",
+      "readOnly": false,
+      "unifiedField": "lostReason",
+      "options": [
+        {
+          "key": "4",
+          "label": "Canceled",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "5",
+          "label": "Out-Sold",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "key": "originatingleadid.leadsourcecode",
+      "label": "Lead Source",
+      "readOnly": true,
+      "unifiedField": "source",
+      "options": [
+        {
+          "key": "1",
+          "label": "Advertisement",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "8",
+          "label": "Web",
+          "active": true,
+          "order": 1
+        }
+      ]
     }
   ]
 }
