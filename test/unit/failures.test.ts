@@ -62,6 +62,8 @@ interface Ended {
   readonly error?: { readonly code: string };
 }
 const codeOf = (got: Ended | undefined) => (got?.ok === true ? 'ok' : got?.error?.code);
+const leave = (ctx: CallContext) =>
+  deals.update(ctx, deal, { changes: DealUpdate.parse({ stageId: 'open' }), options: {} });
 const move = (ctx: CallContext) =>
   deals.update(ctx, deal, { changes: DealUpdate.parse({ stageId: second }), options: {} });
 const create = (more: JsonObject) => (ctx: CallContext) =>
@@ -73,6 +75,8 @@ const partner = {
 type Call = (ctx: CallContext) => Promise<Outcome<object | undefined>> | undefined;
 /** Each call with the answers before the one that cannot be read. */
 const calls: readonly (readonly [string, readonly object[], Call])[] = [
+  ['leaving its flows, the tables of the flows', [flows, stages, open], leave],
+  ['leaving its flows, the rows of the deal', [flows, stages, open, tables], leave],
   ['a page of a list', [], (ctx) => organizations.list?.(ctx, {})],
   ['a record', [], (ctx) => organizations.get?.(ctx, guid(1), {})],
   ['a page of a search', [], (ctx) => organizations.search?.(ctx, { field: 'domain', value: 'example.com' })],
@@ -117,6 +121,7 @@ describe('a refusal', () => {
       await organizations.delete?.(refusing([]).ctx, guid(1), {}),
       await notes.delete(refusing([]).ctx, guid(1), {}),
       await move(refusing([flows, stages, open, tables, { value: [place] }, path]).ctx),
+      await leave(refusing([flows, stages, open, tables, { value: [place] }]).ctx),
       await deals.update(refusing([flows, stages, open]).ctx, deal, {
         changes: DealUpdate.parse({ stageId: won }),
         options: {},
