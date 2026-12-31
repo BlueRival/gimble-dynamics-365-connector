@@ -58,6 +58,7 @@ interface Found {
   readonly instance: Instance;
 }
 
+const unnamed = () => fail('response_invalid', 'The CRM did not name the place of this deal.');
 const idAt = (row: Instance, key: string) => Id.safeParse(row[key]).data;
 
 /** The rows of every flow for these deals. */
@@ -263,7 +264,7 @@ async function toStage(
   const entered = await enter(ctx, operation, { id, flows, tracked });
   if (!entered.ok) return entered;
   const instanceId = idAt(entered.value, tracked.key);
-  if (instanceId === undefined) return fail('response_invalid', 'The CRM did not name the place of this deal.');
+  if (instanceId === undefined) return unnamed();
   const from = entered.value._activestageid_value;
   return walk(ctx, operation, { target: tracked.set, instanceId, from, to: goal.stageId });
 }
@@ -291,18 +292,45 @@ async function bringToEnd(
   return opened.ok ? end(ctx, operation, { id, kind }) : opened;
 }
 
+/** Takes a deal out of every flow. A row that is at a stage of the lead stays: the deal is not in that flow yet. */
+async function leave(
+  ctx: CallContext,
+  operation: string,
+  { id, flows }: Omit<Entering, 'tracked'>,
+): Promise<Outcome<void>> {
+  const tracked = await trackedFlows(ctx, operation, flows);
+  if (!tracked.ok) return tracked;
+  const found = await instancesOf(ctx, operation, { tracked: tracked.value, ids: [id] });
+  if (!found.ok) return found;
+  const inside = found.value.filter(({ instance }) =>
+    flows.stages.some(({ processstageid }) => processstageid === instance._activestageid_value),
+  );
+  for (const { tracked: table, instance } of inside) {
+    const instanceId = idAt(instance, table.key);
+    if (instanceId === undefined) return unnamed();
+    const target = request(ctx, operation, `${table.set}(${instanceId})`);
+    const gone = await ctx.http.text({ ...target, method: 'DELETE' }, classify);
+    if (!gone.ok) return gone;
+  }
+  return { ok: true, value: undefined };
+}
+
+/** Puts a deal in the pipeline a write asks for, at the stage it names. */
+async function intoPipeline(ctx: CallContext, operation: string, { id, goal }: Move<Goal>): Promise<Outcome<void>> {
+  const { pipelineId, flows } = goal;
+  if (pipelineId === noFlow) return leave(ctx, operation, { id, flows });
+  if (goal.kind !== 'stage' || goal.stageId === undefined) return { ok: true, value: undefined };
+  return toStage(ctx, operation, { id, flows, goal: { pipelineId, stageId: goal.stageId } });
+}
+
 /** Brings a deal to where a write asks. */
 export async function bring(ctx: CallContext, operation: string, { id, goal }: Move<Goal>): Promise<Outcome<void>> {
   const target = { ...request(ctx, operation, `opportunities(${id})`), query: { $select: 'statecode' } };
   const deal = await ctx.http.json(target, States, classify);
   if (!deal.ok) return deal;
   const state = deal.value.value.statecode;
+  const moved = await intoPipeline(ctx, operation, { id, goal });
+  if (!moved.ok) return moved;
   if (goal.kind !== 'stage') return bringToEnd(ctx, operation, { id, goal, state });
-  const { pipelineId, stageId, flows } = goal;
-  if (stageId === undefined) return { ok: true, value: undefined };
-  const moved =
-    pipelineId === noFlow
-      ? { ok: true as const, value: undefined }
-      : await toStage(ctx, operation, { id, flows, goal: { pipelineId, stageId } });
-  return moved.ok && state !== 0 ? reopen(ctx, operation, id) : moved;
+  return state === 0 || goal.stageId === undefined ? moved : reopen(ctx, operation, id);
 }

@@ -55,6 +55,10 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     `statecode` 0 and `statuscode` 1. So a stage that is refused leaves the deal closed. A deal that ends the other way
     is opened first. The vendor cancels the `opportunityclose` of the earlier end (all seen in a trial environment,
     2026-12-31).
+  - pipeline `default`: a move to it, or a create in it, deletes the rows of the deal at stages for deals
+    (https://learn.microsoft.com/en-us/power-automate/developer/business-process-flows-code, "Delete a business process
+    flow table row"). A create needs it too, since the vendor puts a new deal in a flow by itself (seen in a trial
+    environment, 2026-12-31). A row at a stage of the lead stays, since the deal is not in that pipeline yet.
   - pipelines that start with a lead: each row of such a flow needs its lead (`400`, `0x80040216`), and a deal created
     with its `processid` is in no flow, though the vendor answers `204` (both seen in a trial environment, 2026-12-31).
     So a deal gets into one only by converting a lead; a create or a move that names one is `validation_failed`.

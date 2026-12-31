@@ -272,6 +272,42 @@ describe('moving a deal', () => {
   });
 });
 
+describe('the pipeline of deals in no flow', () => {
+  const target = `opportunitysalesprocesses(${instance})`;
+
+  it('takes a deal out of its flows for the pipeline of deals in none, also a new or a won one', async () => {
+    const custom = { ...at(other), _bpf_opportunityid_value: deal };
+    const rows = [tables, { value: [at(develop)] }, { value: [custom] }];
+    const left = [
+      ['DELETE', target],
+      ['DELETE', `new_flowes(${instance})`],
+    ];
+    const deleted = (sent: Awaited<ReturnType<typeof update>>['sent']) =>
+      sent.flatMap(({ method, url }) => (method === 'DELETE' ? [[method, url.split('/v9.2/')[1]]] : []));
+    const moved = await update({ stageId: 'open' }, [flows, stages, open, ...rows, null, null, row, none]);
+    expect([moved.got.ok, deleted(moved.sent)]).toEqual([true, left]);
+    const won = await update({ stageId: 'won:default' }, [flows, stages, open, ...rows, null, null, null, row, none]);
+    expect(deleted(won.sent)).toEqual(left);
+    expect(patches(won.sent).at(-1)?.[0]).toBe('WinOpportunity');
+    const { http, sent } = fakeHttp([flows, stages, { opportunityid: deal }, open, ...rows, null, null, row, none]);
+    await deals.create(callContext(http), DealCreate.parse({ name: 'First order', pipelineId: 'default' }));
+    expect(deleted(sent)).toEqual(left);
+  });
+
+  it('deletes nothing when the CRM does not name the row', async () => {
+    const nameless = { value: [{ ...at(develop), businessprocessflowinstanceid: null }] };
+    const first = await update({ stageId: 'open' }, [flows, stages, open, tables, nameless, none]);
+    expect(first.got.ok ? undefined : first.got.error.code).toBe('response_invalid');
+    expect(first.sent.some(({ method }) => method === 'DELETE')).toBe(false);
+  });
+
+  it('leaves the row of a lead alone when a deal is to be in no flow', async () => {
+    const answers = [flows, stages, open, tables, { value: [at(guid(999))] }, none, row, none];
+    const { got, sent } = await update({ stageId: 'open' }, answers);
+    expect([got.ok, sent.filter(({ method }) => method === 'DELETE')]).toEqual([true, []]);
+  });
+});
+
 describe('converting a lead', () => {
   const [lead, contact, organization, user] = [guid(30), guid(20), guid(10), guid(1)];
   const convert = async (input: JsonObject, answers: readonly (object | null)[]) => {

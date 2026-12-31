@@ -132,6 +132,7 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
 - Deals (opportunities): list, get, create, update, delete, and search by exact name. A deal links to one contact.
 - Pipelines: list and get, read only. Each business process flow that a deal can be in is one pipeline, with two more
   stages to win and to lose a deal. Deals that are in no flow are in the pipeline `default`.
+  Moving a deal to `default` takes it out of its flows.
   A flow that starts with a lead holds only deals that came from a converted lead. No other deal can be put in it.
 - The stage of a deal: moving a deal goes through every stage on the way, one request each, as Microsoft requires. A deal
   that is won or lost is opened again when it is moved to an open stage, or ended the other way. Reading deals takes up to three requests more for each
