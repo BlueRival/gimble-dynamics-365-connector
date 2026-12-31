@@ -1,6 +1,6 @@
 {
   "name": "@gimble/dynamics-365",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "type": "module",
   "description": "The Dynamics 365 Sales connector for Gimble.",
   "homepage": "https://bluerival.com/oss/gimble/crms#dynamics-365",

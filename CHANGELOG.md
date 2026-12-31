@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.8 - 2026-12-31
+
+- A customer can link an environment with an app of their own, with a client secret or a certificate.
+- `clientId` and `clientSecret` are optional. Without them, there is no sign-in in the browser.
+
 ## 0.1.7 - 2026-12-31
 
 - Emails can be logged, changed and deleted.
