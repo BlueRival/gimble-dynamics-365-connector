@@ -202,14 +202,46 @@ describe('moving a deal', () => {
     expect([again.got.ok, patches(again.sent)]).toEqual([true, []]);
   });
 
-  it('is refused for a deal that is closed, and for a place the account does not have', async () => {
-    const closed = await update({ stageId: develop }, [flows, stages, { statecode: 1 }]);
-    const lost = await update({ stageId: 'lost:default' }, [none, { statecode: 1 }]);
+  it('opens a won or lost deal again once it is at its stage, or to end it the other way', async () => {
+    const [won, lost] = [{ statecode: 1 }, { statecode: 2 }];
+    const opened = [`opportunities(${deal})`, { statecode: 0, statuscode: 1 }];
+    const before = [flows, stages, won, tables, { value: [at(develop)] }, path];
+    const moved = await update({ stageId: propose }, [...before, null, null, row, none]);
+    const step = {
+      'activestageid@odata.bind': `/processstages(${propose})`,
+      traversedpath: [develop, propose].join(','),
+    };
+    expect(patches(moved.sent)).toEqual([[target, step], opened]);
+    const there = await update({ stageId: develop }, [
+      flows,
+      stages,
+      lost,
+      tables,
+      { value: [at(develop)] },
+      null,
+      row,
+    ]);
+    expect(patches(there.sent)).toEqual([opened]);
+    const outside = await update({ stageId: 'open' }, [none, lost, null, row, none]);
+    expect(patches(outside.sent)).toEqual([opened]);
+    const other = await update({ stageId: 'lost:default' }, [none, won, null, null, row, none]);
+    expect(patches(other.sent).map(([where]) => where)).toEqual([opened[0], 'LoseOpportunity']);
+  });
+
+  it('leaves a closed deal closed when it cannot get to the stage', async () => {
+    const off = { value: [{ processstageid: develop }] };
+    const answers = [flows, stages, { statecode: 1 }, tables, { value: [at(develop)] }, off];
+    const { got, sent } = await update({ stageId: propose }, answers);
+    expect(got.ok ? undefined : got.error.issues?.[0]?.path).toBe('stageId');
+    expect(patches(sent)).toEqual([]);
+  });
+
+  it('is refused for a place the account does not have', async () => {
     const stageless = await update({ stageId: guid(999) }, [flows, stages]);
     const strange = await update({ pipelineId: guid(999) }, [flows, stages]);
     const elsewhere = await update({ pipelineId: second, stageId: develop }, [flows, stages]);
-    const codes = [closed, lost, stageless, strange, elsewhere].map(({ got }) => (got.ok ? 'ok' : got.error.code));
-    expect(codes).toEqual(['unsupported', 'unsupported', ...Array<string>(3).fill('validation_failed')]);
+    const codes = [stageless, strange, elsewhere].map(({ got }) => (got.ok ? 'ok' : got.error.code));
+    expect(codes).toEqual(Array<string>(3).fill('validation_failed'));
   });
 
   it('names the deal that was made when it could not be placed', async () => {

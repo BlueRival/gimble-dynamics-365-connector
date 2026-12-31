@@ -50,8 +50,11 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     before a finished one, then the one changed last. This costs three requests for each page of deals and one more for
     each flow, so a page holds at most 200 deals. A move goes through `RetrieveActivePath` and one `PATCH` of that row
     for each stage. A won stage calls `WinOpportunity`, a lost stage `LoseOpportunity` with the default lost status
-    (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor: moving
-    one is `unsupported` in version 1.
+    (Canceled), each with an `opportunityclose` record. A move of a won or lost deal to an
+    open stage first moves its row, which the vendor allows while the deal is closed, and then opens the deal again with
+    `statecode` 0 and `statuscode` 1. So a stage that is refused leaves the deal closed. A deal that ends the other way
+    is opened first. The vendor cancels the `opportunityclose` of the earlier end (all seen in a trial environment,
+    2026-12-31).
   - pipelines that start with a lead: each row of such a flow needs its lead (`400`, `0x80040216`), and a deal created
     with its `processid` is in no flow, though the vendor answers `204` (both seen in a trial environment, 2026-12-31).
     So a deal gets into one only by converting a lead; a create or a move that names one is `validation_failed`.

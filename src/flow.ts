@@ -268,7 +268,9 @@ async function toStage(
   return walk(ctx, operation, { target: tracked.set, instanceId, from, to: goal.stageId });
 }
 
-const closedDeal = 'This CRM does not change the stage of a deal that is won or lost. Reopen it in the CRM.';
+/** Opens a won or lost deal again. The vendor then cancels the record of its closing. */
+const reopen = (ctx: CallContext, operation: string, id: RemoteId) =>
+  patch(request(ctx, operation, `opportunities(${id})`), ctx, { body: { statecode: 0, statuscode: 1 } });
 
 /** A deal and where it should be. */
 interface Move<G> {
@@ -278,14 +280,15 @@ interface Move<G> {
 
 type EndGoal = Extract<Goal, { readonly kind: 'won' | 'lost' }>;
 
-/** Wins or loses an open deal. One that has ended the same way already stays as it is. */
+/** Wins or loses a deal. One that has ended the same way already stays as it is. */
 async function bringToEnd(
   ctx: CallContext,
   operation: string,
   { id, goal: { kind }, state }: Move<EndGoal> & { readonly state: number },
 ): Promise<Outcome<void>> {
   if (state === (kind === 'won' ? 1 : 2)) return { ok: true, value: undefined };
-  return state === 0 ? end(ctx, operation, { id, kind }) : fail('unsupported', closedDeal);
+  const opened = state === 0 ? { ok: true as const, value: undefined } : await reopen(ctx, operation, id);
+  return opened.ok ? end(ctx, operation, { id, kind }) : opened;
 }
 
 /** Brings a deal to where a write asks. */
@@ -295,8 +298,11 @@ export async function bring(ctx: CallContext, operation: string, { id, goal }: M
   if (!deal.ok) return deal;
   const state = deal.value.value.statecode;
   if (goal.kind !== 'stage') return bringToEnd(ctx, operation, { id, goal, state });
-  if (state !== 0) return fail('unsupported', closedDeal);
   const { pipelineId, stageId, flows } = goal;
-  if (pipelineId === noFlow || stageId === undefined) return { ok: true, value: undefined };
-  return toStage(ctx, operation, { id, flows, goal: { pipelineId, stageId } });
+  if (stageId === undefined) return { ok: true, value: undefined };
+  const moved =
+    pipelineId === noFlow
+      ? { ok: true as const, value: undefined }
+      : await toStage(ctx, operation, { id, flows, goal: { pipelineId, stageId } });
+  return moved.ok && state !== 0 ? reopen(ctx, operation, id) : moved;
 }
