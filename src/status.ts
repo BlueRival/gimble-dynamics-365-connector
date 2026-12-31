@@ -6,7 +6,7 @@ import type { CallContext, Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { namespace } from './api.js';
 import { classify } from './classify.js';
-import { invalid } from './map/record.js';
+import { invalid, type Stated } from './map/record.js';
 import { request } from './query.js';
 import type { Table } from './tables.js';
 
@@ -22,11 +22,7 @@ interface Named {
 }
 
 /** The state of a status, also of one that an administrator added. */
-export async function stateOf(
-  ctx: CallContext,
-  operation: string,
-  { table, field, status }: Named,
-): Promise<Outcome<number>> {
+async function stateOf(ctx: CallContext, operation: string, { table, field, status }: Named): Promise<Outcome<number>> {
   const column = `EntityDefinitions(LogicalName='${table.name}')/Attributes(LogicalName='statuscode')`;
   const target = request(ctx, operation, `${column}/${namespace}.StatusAttributeMetadata`);
   const query = { $select: 'LogicalName', $expand: 'OptionSet' };
@@ -36,4 +32,20 @@ export async function stateOf(
   return option === undefined
     ? invalid(field, 'This CRM account has no such option. The field definition lists the options.')
     : { ok: true, value: option.State };
+}
+
+/** Adds to a write the state that goes with the status it names, if it names one. */
+export async function withState<Changes>(
+  ctx: CallContext,
+  operation: string,
+  {
+    changes,
+    status,
+    ...named
+  }: Omit<Named, 'status'> & { readonly status: string | undefined; readonly changes: Changes },
+): Promise<Outcome<Stated<Changes>>> {
+  const none: Stated<object> = {};
+  if (status === undefined) return { ok: true, value: { ...changes, ...none } };
+  const state = await stateOf(ctx, operation, { ...named, status });
+  return state.ok ? { ok: true, value: { ...changes, state: state.value } } : state;
 }

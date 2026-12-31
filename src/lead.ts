@@ -1,16 +1,20 @@
 // Leads as unified leads. Written from:
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/lead (subject and lastname are required)
+// Seen in a trial environment: a lead can be made with an open status only. A disqualified one can still be changed.
 import type { Lead, LeadCreate, LeadUpdate } from '@gimble/core';
-import type { FeatureOf, LeadHandler } from '@gimble/core/connector';
+import type { CallContext, FeatureOf, LeadHandler, Outcome } from '@gimble/core/connector';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { convertLead } from './lead-convert.js';
 import { leadOf, leadSent } from './map/lead.js';
-import type { View } from './map/record.js';
+import { makeThenEnd } from './making.js';
+import type { Stated, View } from './map/record.js';
 import { personSearch } from './person-search.js';
 import { editOf, recordHandlers } from './records.js';
+import { withState } from './status.js';
+import { tables } from './tables.js';
 
 /** A write of a lead, with the topic a new one needs. */
-type Write = LeadUpdate & { readonly topic?: string };
+type Write = Stated<LeadUpdate> & { readonly topic?: string };
 
 function sent({ topic, ...changes }: Write, view: View, clear: readonly string[]) {
   const body = leadSent(changes, view, clear);
@@ -30,11 +34,28 @@ const handlers = recordHandlers<Lead, Write>({
 const topicOf = ({ organizationName, firstName, lastName }: LeadCreate) =>
   organizationName ?? [firstName, lastName].filter((part) => part !== undefined).join(' ');
 
+/** Adds to a write the state that goes with the status it names. */
+const ending = (ctx: CallContext, operation: string, changes: LeadUpdate) =>
+  withState(ctx, operation, { table: tables.lead, field: 'leadStatus', status: changes.leadStatus, changes });
+
+async function create(ctx: CallContext, input: LeadCreate): Promise<Outcome<Lead>> {
+  const { leadStatus, ...rest } = input;
+  const open = { ...rest, topic: topicOf(input) };
+  if (leadStatus === undefined) return handlers.create(ctx, open);
+  const after = await ending(ctx, 'lead.create', { leadStatus });
+  if (!after.ok) return after;
+  if (after.value.state === 0) return handlers.create(ctx, { ...open, leadStatus });
+  return makeThenEnd(ctx, { objectType: 'lead', handlers, open, after: after.value });
+}
+
 export const leads: LeadHandler = {
   list: handlers.list,
   get: handlers.get,
-  create: (ctx, input) => handlers.create(ctx, { ...input, topic: topicOf(input) }),
-  update: (ctx, id, edit) => handlers.update(ctx, id, editOf(edit)),
+  create,
+  update: async (ctx, id, edit) => {
+    const changes = await ending(ctx, 'lead.update', edit.changes);
+    return changes.ok ? handlers.update(ctx, id, { ...editOf(edit), changes: changes.value }) : changes;
+  },
   delete: (ctx, id, options) => handlers.remove(ctx, id, options.expectedVersion),
   search: personSearch('lead', handlers),
   convert: convertLead,

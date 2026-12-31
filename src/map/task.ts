@@ -19,13 +19,13 @@ import {
   optionAt,
   optionSent,
   type Part,
+  type Stated,
   text,
   type View,
 } from './record.js';
 import { instantOf } from './time.js';
 
-const completed = { statecode: 1, statuscode: 5 } as const;
-const canceled = { statecode: 2, statuscode: 6 } as const;
+export const completed = { statecode: 1, statuscode: 5 } as const;
 const reopened = { statecode: 0, statuscode: 2 } as const;
 const priorities = ['low', 'normal', 'high'] as const;
 
@@ -46,19 +46,13 @@ export function taskOf(record: Row, view: View): Task {
   });
 }
 
-/** The state that goes with a status. Every status of its own that an organization adds is taken as an open one. */
-function stateOf(status: string): number {
-  const ended = [completed, canceled].find(({ statuscode }) => String(statuscode) === status);
-  return ended?.statecode ?? reopened.statecode;
-}
-
-function statusSent({ done, taskStatus }: TaskUpdate): Part {
+/** The status of a task as named, or else the one that a task gets when it is finished or opened. */
+function statusSent({ done, taskStatus, state }: Stated<TaskUpdate>): Part {
   if (taskStatus !== undefined) {
-    const statecode = stateOf(taskStatus);
-    if (done !== undefined && done !== (statecode === completed.statecode)) {
-      return invalid('taskStatus', 'The status Completed goes with a finished task, and every other with an open one.');
-    }
-    return joinParts([{ ok: true, value: { statecode } }, optionSent('taskStatus', 'statuscode', taskStatus)]);
+    return joinParts([
+      { ok: true, value: entry('statecode', state) },
+      optionSent('taskStatus', 'statuscode', taskStatus),
+    ]);
   }
   if (done === undefined) return { ok: true, value: {} };
   return { ok: true, value: done ? completed : reopened };
@@ -71,7 +65,7 @@ function dueSent(due: TaskUpdate['due']): Part {
 }
 
 /** The task columns to send for a create or an update of a task. The fields to clear are emptied first. */
-export function taskSent(changes: TaskUpdate, view: View, clear: readonly string[]): Outcome<JsonObject> {
+export function taskSent(changes: Stated<TaskUpdate>, view: View, clear: readonly string[]): Outcome<JsonObject> {
   const { priority } = changes;
   const plain = {
     ...entry('subject', changes.subject),

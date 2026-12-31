@@ -78,6 +78,9 @@ export const linkedType = (record: Row, key: string) => objectTypeOf(text(record
 export const columnOf = ({ key, type }: Pick<FieldDefinition, 'key' | 'type'>) =>
   type === 'reference' || type === 'user' ? lookupColumn(key) : key;
 
+/** A write with the state that goes with the status it names. */
+export type Stated<Changes> = Changes & { readonly state?: number };
+
 /** Whether a field is a column of its table. The key of one that is not has a dot. */
 export const isColumn = ({ key }: Pick<FieldDefinition, 'key'>) => !key.includes('.');
 

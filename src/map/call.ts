@@ -20,6 +20,7 @@ import {
   optionAt,
   optionSent,
   type Part,
+  type Stated,
   text,
   type View,
 } from './record.js';
@@ -62,11 +63,8 @@ function durationSent(seconds: number | undefined): Part {
   return { ok: true, value: { actualdurationminutes: seconds / 60 } };
 }
 
-/** A write of a call, with the state that goes with its outcome. */
-export type CallWrite = CallUpdate & { readonly state?: number };
-
 /** The phone call columns to send for a create or an update of a call. The fields to clear are emptied first. */
-export function callSent(changes: CallWrite, view: View, clear: readonly string[]): Outcome<JsonObject> {
+export function callSent(changes: Stated<CallUpdate>, view: View, clear: readonly string[]): Outcome<JsonObject> {
   const { direction } = changes;
   const plain = {
     ...entry('subject', changes.subject),
