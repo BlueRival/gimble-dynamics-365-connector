@@ -1,4 +1,4 @@
-import { DealUpdate, type JsonObject, LeadConvert, RemoteId } from '@gimble/core';
+import { DealCreate, DealUpdate, type JsonObject, LeadConvert, RemoteId } from '@gimble/core';
 import { describe, expect, it } from 'vitest';
 import { deals } from '../../src/deal.js';
 import { convertLead } from '../../src/lead-convert.js';
@@ -163,6 +163,33 @@ describe('moving a deal', () => {
         },
       ],
     ]);
+  });
+
+  it('enters a flow at its first stage, in whatever order the CRM lists the stages', async () => {
+    const { sent } = await update({ stageId: develop }, [flows, stages, open, tables, none, at(develop), row, none]);
+    const entered = patches(sent).map(([, body]) => body);
+    expect(entered).toEqual([
+      {
+        'opportunityid@odata.bind': `/opportunities(${deal})`,
+        'activestageid@odata.bind': `/processstages(${develop})`,
+      },
+    ]);
+  });
+
+  it('refuses a flow that starts with a lead, unless the deal came through it from its lead', async () => {
+    const leadFlow = { value: [flow(first, 'leadtoopportunitysalesprocess', { primaryentity: 'lead' })] };
+    const leadTable = { value: [table('leadtoopportunitysalesprocess')] };
+    const made: JsonObject[] = [{ pipelineId: first }, { stageId: propose }, { stageId: `won:${first}` }];
+    for (const place of made) {
+      const { http, sent } = fakeHttp([leadFlow, stages]);
+      const got = await deals.create(callContext(http), DealCreate.parse({ name: 'First order', ...place }));
+      expect(got.ok ? undefined : got.error.issues?.[0]?.path).toBe('pipelineId');
+      expect(patches(sent)).toEqual([]);
+    }
+    const outside = await update({ stageId: propose }, [leadFlow, stages, open, leadTable, none]);
+    expect(outside.got.ok ? undefined : outside.got.error.issues?.[0]?.path).toBe('pipelineId');
+    const inside = [leadFlow, stages, open, leadTable, { value: [at(develop)] }, path, null, row, none];
+    expect((await update({ stageId: propose }, inside)).got.ok).toBe(true);
   });
 
   it('wins and loses with the actions of the CRM, and leaves a deal that ended the same way alone', async () => {
