@@ -152,7 +152,9 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
   - The attendees of a meeting are contacts, leads, users or organizations. Each one that is written becomes a required
     attendee.
 - Notes: list, get, create, update and delete. A note belongs to one record, which cannot change.
-- Emails: list and get, read only.
+- Emails: list, get, create, update and delete. Creating one logs it and never sends it. One that went out gets the status
+  Completed, and one that came in Received. Its subject, text and addresses can't change after, and its time, direction,
+  owner and record can.
 - Every other column, standard or custom, is in `customFields`. A lookup can be written when it points to one kind of
   record that Gimble has.
 - Deleted records are not listed, since Microsoft reports them only to a client that keeps a token between calls.

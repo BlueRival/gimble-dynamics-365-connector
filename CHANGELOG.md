@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.7 - 2026-12-31
+
+- Emails can be logged, changed and deleted.
+
 ## 0.1.6 - 2026-12-31
 
 - Leads and tasks: a status that belongs to another state than the record is in can be written.
