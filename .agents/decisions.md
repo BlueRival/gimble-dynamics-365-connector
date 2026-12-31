@@ -39,8 +39,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     `statecode` (Open, Won, Lost). `closedAt` is `createdon` of the completed `opportunityclose` of the deal, which the
     vendor makes when a deal is closed and cancels when it is opened again
     (https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/opportunityclose). `actualclosedate` and
-    `actualend` are dates without a time. This costs one more request for each page with closed deals. Not yet seen in a
-    real account.
+    `actualend` are dates without a time in the reference; in a trial environment `actualend` had a time. This costs one
+    more request for each page with closed deals.
   - pipeline: each business process flow on opportunities, or on leads with stages for opportunities, is one pipeline;
     one that is not in use is archived. Its process stages are the stages, by `stagecategory` (the docs state no
     order). Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. The pipeline `default`
@@ -61,8 +61,12 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - activity links: one record, through `regardingobjectid_<table>_<activity>`. For calls and meetings, the contact
     parties also fill the contact links on reading.
   - task: `due` is an instant (`scheduledend`). A state cannot be set on create, so a task that starts done is created
-    and then closed, with `partial` on failure. call: created open, since a completed one is read only; `at` is
-    `scheduledstart`, else `actualstart`. meeting: attendees are written on create only, as records.
+    and then closed, with `partial` on failure. call: created open, since the vendor refuses any other state on
+    create, then brought to its `outcome`, which is `statuscode`. The vendor wants the state of a status beside it
+    (`400`, `0x80048408`), so a write of an outcome first reads the state from the options of the column, which costs one
+    request and also covers the statuses an administrator added. A call that has ended can still be changed. `at` is
+    `scheduledstart`, else `actualstart`. meeting: attendees are records, all written as required ones; an update with
+    attendees replaces them and keeps the organizer. All seen in a trial environment, 2026-12-31.
 - Sync: `list` filters `modifiedon` at or after `modifiedSince`, ordered by `modifiedon` and the primary key, with
   `Prefer: odata.maxpagesize` (at most 5,000). Pages follow `@odata.nextLink` unchanged; the cursor holds it.
   `modifiedSince: reliable` (inferred: a plain filter on a system column; the docs give no sync recipe).
@@ -96,15 +100,17 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - Errors: `{ error: { code, message } }` with a hex code. `400` is `validation_failed`, `401` is `auth_required`
   after one refresh, `403` is `permission_denied`, `404` is `not_found`, `405` is `rejected`, `412` is
   `conflict` (or `duplicate` with `DuplicateRecord`), `413` is `validation_failed`, `429` is `rate_limited` with
-  `Retry-After` in seconds, `503` is `unavailable`. A `500` with code `0x80040333` is `duplicate`.
+  `Retry-After` in seconds, `503` is `unavailable`. The code `0x80040333` is `duplicate` with any status.
 - Many columns: an address has at most 32,768 characters. When the names of the columns take more than 28,000, a list and
   a get send no `$select`, and the answer then holds every column (stated in the docs, not seen against an environment).
 - Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
-  (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
-  and organization ids on a qualified lead; the link names of activities and notes to leads and opportunities; whether `websiteurl` (format Url) takes a bare domain such as `example.com`, which the reference does not say; the order of a
-  flow's stages; the address of `RetrieveActivePath` and the order of its answer; the link column of the vendor's own
-  flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
-  to one table; which status a duplicate returns (412 or 500), and a change of a closed record.
+  (unmanaged developer environments are suspended from 2026-12-15); whether `websiteurl` (format Url) takes a bare domain
+  such as `example.com`, which the reference does not say; the link column of a flow an organization made.
+- Settled in a trial environment, 2026-12-31: `QualifyLead` answers with the records it made, and the lead then names its
+  contact, organization and deal; activities link to every table as `regardingobjectid_<table>_<activity>` and notes as
+  `objectid_<table>`; `RetrieveActivePath` answers in the order of the stages, which is that of `stagecategory`; the
+  vendor's flows link to the deal as `opportunityid` when read; an all-day appointment keeps midnight UTC; every filled
+  lookup has `lookuplogicalname`; a duplicate is `412` with `0x80040333`; closed deals, calls and tasks can be changed.
 
 - Webhooks are for version 2 of gimble (https://github.com/BlueRival/gimble/issues/80). The connector read them until
   0.0.14, whose `src/changes.ts` holds the working code. How it worked: one service endpoint of the kind webhook for each watch and one asynchronous step for each

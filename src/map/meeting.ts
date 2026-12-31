@@ -1,7 +1,8 @@
 // How appointments become unified meetings and back, written from:
 // reference/entities/appointment (scheduledstart, scheduledend, isalldayevent, location)
 // activityparty-entity (required and optional attendees)
-// How the times of an all-day appointment are stored is not stated. They are sent as midnight UTC, and read as the
+// The times of an all-day appointment are sent as midnight UTC, which the vendor keeps (seen in a trial environment).
+// An appointment made elsewhere may start at midnight of another time zone. It is read as the
 // midnight UTC nearest to them, which is right for a midnight of any time zone up to twelve hours from UTC.
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import { type JsonObject, Meeting, type MeetingAttendee, type MeetingUpdate } from '@gimble/core';
@@ -87,13 +88,14 @@ function partySent({ ref }: MeetingAttendee, index: number): Part {
 }
 
 function attendeesSent(attendees: MeetingUpdate['attendees']): Part {
+  if (attendees === undefined) return { ok: true, value: {} };
   const parties: JsonObject[] = [];
-  for (const [index, attendee] of (attendees ?? []).entries()) {
+  for (const [index, attendee] of attendees.entries()) {
     const party = partySent(attendee, index);
     if (!party.ok) return party;
     parties.push({ ...party.value, participationtypemask: requiredAttendee });
   }
-  return { ok: true, value: parties.length === 0 ? {} : { [partyColumn]: parties } };
+  return { ok: true, value: { [partyColumn]: parties } };
 }
 
 /** The appointment columns to send for a create or an update of a meeting. The fields to clear are emptied first. */

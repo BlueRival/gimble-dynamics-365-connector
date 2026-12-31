@@ -8,7 +8,7 @@
     "method": "GET",
     "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/phonecalls",
     "query": {
-      "$select": "createdon,modifiedon,actualstart,subject,description,scheduledstart,directioncode,actualdurationminutes,phonenumber,_regardingobjectid_value,_ownerid_value,_transactioncurrencyid_value,new_region,new_seats",
+      "$select": "createdon,modifiedon,actualstart,subject,description,scheduledstart,directioncode,actualdurationminutes,phonenumber,statuscode,_regardingobjectid_value,_ownerid_value,_transactioncurrencyid_value,new_region,new_seats",
       "$expand": "transactioncurrencyid($select=isocurrencycode),phonecall_activity_parties($select=participationtypemask,addressused,_partyid_value)",
       "$orderby": "modifiedon,activityid"
     }
@@ -36,6 +36,7 @@
             "directioncode": true,
             "actualdurationminutes": 5,
             "phonenumber": "+1 555 0102",
+            "statuscode": 1,
             "new_region": 1,
             "new_seats": 25,
             "actualstart": null,

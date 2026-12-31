@@ -1,7 +1,8 @@
 // What tasks, phone calls, appointments, emails and notes share, written from:
 // webapi/reference/task, phonecall and appointment (regardingobjectid_account_task and
 // regardingobjectid_contact_task: the relationship ends in both tables) and annotation (objectid_account)
-// The pages show accounts and contacts. The names for leads and opportunities follow the same pattern (inferred).
+// The pages show accounts and contacts. The names for leads and opportunities follow the same pattern (seen in a trial
+// environment).
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import type { ObjectType, RecordRef } from '@gimble/core';
 import { tableOf, tables } from '../tables.js';
@@ -69,6 +70,7 @@ export const phonecallUnified: UnifiedFields = {
   directioncode: 'direction',
   actualdurationminutes: 'durationSeconds',
   phonenumber: 'phone',
+  statuscode: 'outcome',
 };
 export const appointmentUnified: UnifiedFields = {
   ...activityUnified,

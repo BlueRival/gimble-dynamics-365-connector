@@ -1,4 +1,5 @@
 import {
+  CallUpdate,
   OrganizationCreate,
   OrganizationUpdate,
   type ContactCreate,
@@ -53,6 +54,7 @@ const pathOf = (got: Ended | undefined) => got?.error?.issues?.[0]?.path;
 const bodyOf = (request: HttpRequest | undefined) => (request?.body?.kind === 'json' ? request.body.value : undefined);
 const contact = { objectType: 'contact', id: guid(20) } as const;
 const organization = { objectType: 'organization', id: guid(10) } as const;
+const option = (Value: number, State: number) => ({ Value, State });
 
 describe('options', () => {
   it('refuses options without a client secret', () => {
@@ -368,6 +370,59 @@ describe('activities', () => {
     const { http } = fakeHttp([{ activityid: id }, { value: 'x' }, []]);
     const got = await tasks.create(callContext(http), { subject: 'x', done: true, links: [contact] });
     expect(got.ok ? undefined : got.error.partial).toEqual([{ objectType: 'task', id }]);
+  });
+
+  it('end a call with the state the CRM names for its outcome, also one an administrator added', async () => {
+    const column = { OptionSet: { Options: [option(1, 0), option(2, 1), option(200_000, 2)] } };
+    const { http, sent } = fakeHttp([column, null, { activityid: id, scheduledstart: at, statuscode: 200_000 }]);
+    const changes = CallUpdate.parse({ outcome: '200000', subject: 'x' });
+    const got = await calls.update(callContext(http), id, { changes, options: {} });
+    expect(got.ok ? got.value.outcome : got.error).toBe('200000');
+    expect(bodyOf(sent[1])).toEqual({ subject: 'x', statecode: 2, statuscode: 200_000 });
+    const unknown = fakeHttp([column]);
+    const refused = await calls.update(callContext(unknown.http), id, { changes: { outcome: '9' }, options: {} });
+    expect([pathOf(refused), unknown.sent.length]).toEqual(['outcome', 1]);
+  });
+
+  it('make a call open, then bring it to its outcome, and name the call when that fails', async () => {
+    const column = { OptionSet: { Options: [option(2, 1)] } };
+    const call = { subject: 'x', at, links: [contact], outcome: '2' };
+    const good = fakeHttp([column, { activityid: id }, null, { activityid: id, scheduledstart: at, statuscode: 2 }]);
+    const made = await calls.create(callContext(good.http), call);
+    expect(made.ok ? made.value.outcome : made.error).toBe('2');
+    expect(bodyOf(good.sent[1])).not.toHaveProperty('statuscode');
+    expect(bodyOf(good.sent[2])).toEqual({ statecode: 1, statuscode: 2 });
+    const bad = fakeHttp([column, { activityid: id }, null, []]);
+    const got = await calls.create(callContext(bad.http), call);
+    expect(got.ok ? undefined : got.error.partial).toEqual([{ objectType: 'call', id }]);
+    const none = fakeHttp([column]);
+    expect(pathOf(await calls.create(callContext(none.http), { ...call, outcome: '9' }))).toBe('outcome');
+    expect(none.sent).toHaveLength(1);
+  });
+
+  it('make no call when its outcome cannot be looked up, and name none when the call is refused', async () => {
+    const call = { subject: 'x', at, links: [contact], outcome: '2' };
+    const lookup = fakeHttp([[]]);
+    expect(codeOf(await calls.create(callContext(lookup.http), call))).toBe('response_invalid');
+    expect(lookup.sent).toHaveLength(1);
+    const insert = fakeHttp([{ OptionSet: { Options: [option(2, 1)] } }, []]);
+    const got = await calls.create(callContext(insert.http), call);
+    expect(got.ok ? undefined : [got.error.code, got.error.partial]).toEqual(['response_invalid', undefined]);
+    expect(insert.sent).toHaveLength(2);
+  });
+
+  it('replace the attendees of a meeting, take them all away, or leave them alone', async () => {
+    const answers = [null, { activityid: id, scheduledstart: at, scheduledend: at }];
+    const { http, sent } = fakeHttp([...answers, ...answers, ...answers]);
+    for (const changes of [{ attendees: [{ ref: contact }] }, { attendees: [] }, { subject: 'x' }]) {
+      await meetings.update(callContext(http), id, { changes, options: {} });
+    }
+    const party = { 'partyid_contact@odata.bind': `/contacts(${contact.id})`, participationtypemask: 5 };
+    expect([sent[0], sent[2], sent[4]].map(bodyOf)).toEqual([
+      { appointment_activity_parties: [party] },
+      { appointment_activity_parties: [] },
+      { subject: 'x' },
+    ]);
   });
 
   it('refuse a meeting that ends before it starts, an all-day one off midnight, a guest without a record', async () => {

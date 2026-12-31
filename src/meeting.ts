@@ -1,10 +1,10 @@
 // Appointments as unified meetings. Written from:
 // reference/entities/appointment (subject, scheduledstart and scheduledend are required)
-// How a write changes the attendees of an appointment that exists is not stated, so they are set on create only.
+// An update with attendees replaces the ones there are, and keeps the organizer (seen in a trial environment).
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import type { Meeting, MeetingCreate, MeetingUpdate } from '@gimble/core';
 import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
-import { common, createOnly, kept, maxLinks, readWrite, required, unreadable } from './features.js';
+import { common, kept, maxLinks, readWrite, required, unreadable } from './features.js';
 import { meetingOf, meetingSent } from './map/meeting.js';
 import { editOf, recordHandlers } from './records.js';
 import { partiesOf } from './vendor/party.js';
@@ -39,7 +39,7 @@ export const meetingFeatures: FeatureOf<'meeting'> = {
     endAt: required,
     allDay: kept,
     location: readWrite,
-    attendees: createOnly,
+    attendees: kept,
     links: kept,
   },
 };
