@@ -11,8 +11,10 @@ export const API_VERSION = 'v9.2';
 
 const LOGIN_HOST = 'login.microsoftonline.com';
 export const allowedHosts = [LOGIN_HOST, '*.dynamics.com'];
-export const authorizeUrl = `https://${LOGIN_HOST}/organizations/oauth2/v2.0/authorize`;
-export const tokenUrl = `https://${LOGIN_HOST}/organizations/oauth2/v2.0/token`;
+/** Stands for the directory of whoever signs in. */
+export const anyDirectory = 'organizations';
+export const authorizeUrl = `https://${LOGIN_HOST}/${anyDirectory}/oauth2/v2.0/authorize`;
+export const tokenUrlOf = (directory: string) => `https://${LOGIN_HOST}/${directory}/oauth2/v2.0/token`;
 
 /** The address users open their environment at, such as `https://example.crm4.dynamics.com`. */
 const environment = /^https:\/\/([a-z0-9-]+)\.(crm\d*)\.dynamics\.com$/;

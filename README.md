@@ -16,8 +16,13 @@
 
 ## Setup
 
-You need a Microsoft Entra ID tenant to register your app in, and the role Application Developer or a higher one there. The clouds
-for the US government and China are not supported.
+Customers can link an environment in two ways, and you can offer both:
+
+- **With your app**, in the browser. The customer signs in to Microsoft and approves. This takes steps 2 and 5.
+- **With an app of their own**, without a browser. The customer registers it and enters a client secret or a certificate.
+  This works with `new Dynamics365({})`, without step 2.
+
+The clouds for the US government and China are not supported.
 
 ### 1. Install
 
@@ -26,6 +31,8 @@ npm install @gimble/core @gimble/dynamics-365 @gimble/express @gimble/storage-po
 ```
 
 ### 2. Register an application
+
+You need a Microsoft Entra ID tenant to register your app in, and the role Application Developer or a higher one there.
 
 From Microsoft: [Register an application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app),
 [add a redirect URI](https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri),
@@ -50,13 +57,13 @@ A client secret lasts at most 24 months. Make a new one and change `clientSecret
 
 `new Dynamics365(options)` takes these.
 
-| Option           | Required | What it is                                                                                        |
-| ---------------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `clientId`       | yes      | The application (client) id.                                                                      |
-| `clientSecret`   | yes      | The value of a client secret, not its id.                                                         |
-| `defaultVersion` | no       | The version of Dynamics 365's API for new connections. There is one so far, which is the default. |
-| `limits`         | no       | The request limits, in place of the ones under [Request limits](#request-limits).                 |
-| `timeoutMs`      | no       | How long one try of a request may take, in milliseconds. The default is 30,000.                   |
+| Option           | Required    | What it is                                                                                        |
+| ---------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `clientId`       | with an app | The application (client) id. With the secret, people can sign in through the browser.             |
+| `clientSecret`   | with an app | The value of a client secret, not its id.                                                         |
+| `defaultVersion` | no          | The version of Dynamics 365's API for new connections. There is one so far, which is the default. |
+| `limits`         | no          | The request limits, in place of the ones under [Request limits](#request-limits).                 |
+| `timeoutMs`      | no          | How long one try of a request may take, in milliseconds. The default is 30,000.                   |
 
 ### 4. Add it to the core
 
@@ -82,7 +89,8 @@ const dynamics = core.connector('dynamics-365');
 
 ### 5. Link an account
 
-One sign-in reaches one environment, so ask the person for its address first. Send the person to `url`, and keep `id` with your customer:
+With your app, in the browser. One sign-in reaches one environment, so ask the person for its address first. Send the
+person to `url`, and keep `id` with your customer:
 
 ```js
 const { id, url } = await dynamics.auth.oauth.create({
@@ -95,6 +103,30 @@ const { id, url } = await dynamics.auth.oauth.create({
 
 An address that is not one of a Dynamics 365 environment starts no sign-in: `create` throws a `UsageError` that says so.
 
+With an app of the customer and a client secret:
+
+```js
+const made = await dynamics.auth.clientCredentials.create({
+  directoryId: '...',
+  environmentUrl: 'https://example.crm.dynamics.com',
+  clientId: '...',
+  clientSecret: '...',
+});
+// { ok: true, id: '...' }
+```
+
+With an app of the customer and a certificate, both parts in PEM form:
+
+```js
+const made = await dynamics.auth.certificate.create({
+  directoryId: '...',
+  environmentUrl: 'https://example.crm.dynamics.com',
+  clientId: '...',
+  certificate: '...',
+  privateKey: '...',
+});
+```
+
 Then read and write:
 
 ```js
@@ -106,11 +138,28 @@ What each of these does is in the [README of `@gimble/core`](https://github.com/
 
 ### 6. What your customer does
 
-They enter the address that their browser shows when Dynamics 365 Sales is open, sign in with their work account, and approve
+With your app, they enter the address that their browser shows when Dynamics 365 Sales is open, sign in with their work account, and approve
 the app. In an organization that does not let users approve apps, an admin has to approve it. The link has the rights of the
 user who signed in.
 
 Microsoft replaces the refresh token on every refresh, and has no address that revokes one.
+
+With an app of their own, from Microsoft:
+[Single-tenant server-to-server authentication](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-single-tenant-server-server-authentication)
+and [Manage application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users).
+
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com), open **App registrations** and select
+   **New registration**. Enter a name, choose accounts in this organizational directory only, and select **Register**.
+2. Copy the **Application (client) ID** and the **Directory (tenant) ID** from the overview page.
+3. Open **Certificates & secrets**. Add a client secret and copy its value, or upload a certificate with an RSA key.
+4. In the [Power Platform admin center](https://admin.powerplatform.microsoft.com), select **Manage**, **Environments**, and
+   the environment. Select **Settings**, **Users + permissions**, **Application users**, then **New app user**.
+5. Select **Add an app**, choose the app, and select a business unit.
+6. Give it a security role that can read and change the records you use. Microsoft asks for a
+   role that you made: an application user cannot have one of the default roles. Select **Create**.
+
+The link has the rights of that role. It needs no refresh token, and works until the secret or the certificate ends. To end
+it at once, delete the secret or deactivate the application user.
 
 ## Request limits
 
@@ -164,7 +213,8 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
 
 These are inferred from the documentation, or are not stated in it, and no call to the CRM has confirmed them:
 
-- The sign-in, and how a connection is kept.
+- The sign-ins, and how a connection is kept.
+- What the CRM answers to an app that has no application user in the environment. The connector takes it to be 401 or 403.
 - The name under which a flow that an organization made itself links to the deal.
 
 Home page: https://bluerival.com/oss/gimble/crms#dynamics-365
