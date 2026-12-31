@@ -1,6 +1,7 @@
 // How phone calls become unified calls and back, written from:
 // reference/entities/phonecall (directioncode true is outgoing; actualstart; scheduledstart;
-// actualdurationminutes, a whole number of minutes; phonenumber)
+// actualdurationminutes, a whole number of minutes; phonenumber; statuscode, by default 1 open, 2 made, 3 canceled and
+// 4 received)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import { Call, type CallUpdate, type JsonObject } from '@gimble/core';
 import type { Outcome } from '@gimble/core/connector';
@@ -16,6 +17,8 @@ import {
   entry,
   invalid,
   joinParts,
+  optionAt,
+  optionSent,
   type Part,
   text,
   type View,
@@ -48,6 +51,7 @@ export function callOf(record: Row, view: View): Call {
     ...entry('direction', directionOf(record)),
     ...entry('durationSeconds', minutes === undefined ? undefined : minutes * 60),
     ...entry('phone', text(record, 'phonenumber')),
+    ...entry('outcome', optionAt(record, 'statuscode')),
     links: linksWith(record, partiesAt(record, 'phonecall_activity_parties', callers)),
   });
 }
@@ -58,8 +62,11 @@ function durationSent(seconds: number | undefined): Part {
   return { ok: true, value: { actualdurationminutes: seconds / 60 } };
 }
 
+/** A write of a call, with the state that goes with its outcome. */
+export type CallWrite = CallUpdate & { readonly state?: number };
+
 /** The phone call columns to send for a create or an update of a call. The fields to clear are emptied first. */
-export function callSent(changes: CallUpdate, view: View, clear: readonly string[]): Outcome<JsonObject> {
+export function callSent(changes: CallWrite, view: View, clear: readonly string[]): Outcome<JsonObject> {
   const { direction } = changes;
   const plain = {
     ...entry('subject', changes.subject),
@@ -67,11 +74,13 @@ export function callSent(changes: CallUpdate, view: View, clear: readonly string
     ...entry('scheduledstart', changes.at),
     ...entry('directioncode', direction === undefined ? undefined : direction === 'outbound'),
     ...entry('phonenumber', changes.phone),
+    ...entry('statecode', changes.state),
   };
   return joinParts([
     { ok: true, value: clearedSent(phonecallUnified, clear) },
     { ok: true, value: plain },
     durationSent(changes.durationSeconds),
+    optionSent('outcome', 'statuscode', changes.outcome),
     ownerSent(changes.ownerId),
     linksSent(changes.links, regarding('phonecall')),
     customSent(changes, view),

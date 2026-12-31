@@ -139,9 +139,10 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
 - Tasks, calls and meetings (appointments): list, get, create, update and delete. Each is linked to one organization, contact,
   deal or lead. The contacts on a call or a meeting are also in its links when it is read.
   - A task's due date has a time. A task that is done has the status Completed.
-  - The length of a call is written in whole minutes. A call stays open in Dynamics 365 after it is written, because
-    Microsoft does not allow changes to a completed one.
-  - The attendees of a meeting are set when it is created, as contacts, leads, users or organizations.
+  - The length of a call is written in whole minutes. The `outcome` of a call is its status: Open, Made, Canceled or
+    Received, and any that an administrator added. A call without an outcome is left open.
+  - The attendees of a meeting are contacts, leads, users or organizations. Each one that is written becomes a required
+    attendee.
 - Notes: list, get, create, update and delete. A note belongs to one record, which cannot change.
 - Emails: list and get, read only.
 - Every other column, standard or custom, is in `customFields`. A lookup can be written when it points to one kind of
@@ -153,14 +154,8 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
 
 These are inferred from the documentation, or are not stated in it, and no call to the CRM has confirmed them:
 
-- The names under which a task, call, meeting or note is linked to a lead or a deal.
-- The order of the stages of a flow. They are put in the order of their categories.
-- The address of the call that gives the path of a deal through its flow, and the order of the stages in its answer.
-- Whether the flows that come with Dynamics 365 Sales link to the deal under the name `opportunityid`.
-- The answer to a lead conversion, and whether a converted lead names its contact, organization and deal.
-- How attendees are written, and how the times of an all-day meeting are kept.
-- Whether the table a lookup points to is named for a lookup with only one possible table.
-- The status of the answer to a duplicate, and to a change of a record that is closed.
+- The sign-in, and how a connection is kept.
+- The name under which a flow that an organization made itself links to the deal.
 
 Home page: https://bluerival.com/oss/gimble/crms#dynamics-365
 

@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.2 - 2026-12-31
+
+- Calls: `outcome` can be read and written.
+- Meetings: an update can change the attendees.
+
 ## 0.1.1 - 2026-12-31
 
 - Deals: a pipeline that starts with a lead refuses deals that did not come from one, and a deal enters a pipeline at its first stage.

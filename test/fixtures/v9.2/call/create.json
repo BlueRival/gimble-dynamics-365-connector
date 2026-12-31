@@ -72,6 +72,7 @@
         "directioncode": true,
         "actualdurationminutes": 5,
         "phonenumber": "+1 555 0102",
+        "statuscode": 1,
         "new_region": 1,
         "new_seats": 25,
         "actualstart": null,
