@@ -7,13 +7,20 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - API: the Dataverse Web API (OData 4.0), version `v9.2` pinned in one constant. `apiBase` is
   `https://<org>.api.<region>.dynamics.com/api/data/v9.2`. Every request sends `Accept: application/json`,
   `OData-MaxVersion: 4.0` and `OData-Version: 4.0`.
-- Sign-in: `oauth` only. Microsoft sends `state` back with the code (its page on the code flow, read on 2026-12-30). The
+- Sign-in: `oauth`, `clientCredentials` and `certificate`. For `oauth`, Microsoft sends `state` back with the code (its page on the code flow, read on 2026-12-30). The
   page shows `error` and `error_description` for a refusal and does not say whether `state` comes with them. It goes through Microsoft Entra ID (v2.0 endpoints at `login.microsoftonline.com`, authority
   `organizations`), as a confidential client with a client secret. `pkce: true` (S256; Entra recommends it for every
   client). Scopes: `<environment URL>/user_impersonation`, `offline_access`, `openid`. Access tokens last 60 to 90
   minutes. Refresh tokens last 90 days and are replaced on every use.
-  There is no revoke endpoint, so `revoke` is absent. Client credentials (an application user) come later
-  (https://github.com/BlueRival/gimble/issues/492).
+  There is no revoke endpoint, so `revoke` is absent.
+- `clientCredentials` and `certificate` use an app that the customer registered in their own directory, so they need no
+  options. Both ask the directory's own token address, with the scope `<environment URL>/.default`, and keep the answers
+  in `credentials.attributes`, which core stores encrypted. There is no refresh token: each token is asked for again. The
+  directory is its id only, the form Microsoft shows for the audience of the signed token. The certificate is asked for
+  whole, because its SHA-256 thumbprint goes in the signed token (`x5t#S256`, PS256), and the key has to belong to it.
+  Only RSA keys: the page names no other. A refusal of the token address is `auth_required`, also for a wrong secret,
+  since the app is the customer's. What Dataverse answers when the application user is missing is not in its documentation.
+  The connector takes 401 and 403 of `WhoAmI` to mean that.
 - Environment: one access token reaches one environment, and the scope must name it before sign-in. It is the
   question `environmentUrl` of the sign-in. The connector accepts only
   `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it. Finding a user's
