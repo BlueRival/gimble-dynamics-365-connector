@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.4 - 2026-12-31
+
+- Deals: a move to the pipeline `default`, or a create in it, takes the deal out of its flows.
+
 ## 0.1.3 - 2026-12-31
 
 - Deals: a won or lost deal can be moved to an open stage, or ended the other way.
