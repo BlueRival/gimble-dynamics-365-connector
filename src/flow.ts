@@ -15,7 +15,7 @@ import { namespace } from './api.js';
 import { classify } from './classify.js';
 import type { Place } from './map/deal.js';
 import { endStage, noFlow, outsidePlace, stagesIn } from './map/pipeline.js';
-import { invalid } from './map/record.js';
+import { entry, invalid } from './map/record.js';
 import { type Flows, readFlows } from './pipeline.js';
 import { quoted, request, selectAll, sending } from './query.js';
 import { patch } from './records.js';
@@ -114,6 +114,8 @@ export async function placesOf(
 export interface Asked {
   readonly pipelineId?: RemoteId;
   readonly stageId?: RemoteId;
+  /** The status to lose the deal with. */
+  readonly lostReason?: string;
 }
 
 /** The stage to move a deal to, with the flows read to find it, or how to end it. */
@@ -124,7 +126,12 @@ export type Goal =
       readonly stageId: RemoteId | undefined;
       readonly flows: Flows;
     }
-  | { readonly kind: 'won' | 'lost'; readonly pipelineId: RemoteId; readonly flows: Flows };
+  | {
+      readonly kind: 'won' | 'lost';
+      readonly pipelineId: RemoteId;
+      readonly flows: Flows;
+      readonly lostReason?: string;
+    };
 
 const strange = () => invalid('stageId', 'This CRM account has no such stage in this pipeline. Read the pipelines.');
 
@@ -140,9 +147,11 @@ export const placeForNew = (goal: Goal): Outcome<Goal> =>
     ? leadsOnly()
     : { ok: true, value: goal };
 
-function endOf(pipelineId: RemoteId, stageId: RemoteId | undefined, flows: Flows): Goal | undefined {
+function endOf(pipelineId: RemoteId, { stageId, lostReason }: Asked, flows: Flows): Goal | undefined {
   if (stageId === endStage('won', pipelineId)) return { kind: 'won', pipelineId, flows };
-  return stageId === endStage('lost', pipelineId) ? { kind: 'lost', pipelineId, flows } : undefined;
+  return stageId === endStage('lost', pipelineId)
+    ? { kind: 'lost', pipelineId, flows, ...entry('lostReason', lostReason) }
+    : undefined;
 }
 
 /** The stage a write asks for, in one of the pipelines it can mean. */
@@ -161,13 +170,13 @@ function stageGoal({ pipelineId, stageId }: Asked, candidates: readonly RemoteId
 export async function goalOf(ctx: CallContext, operation: string, asked: Asked): Promise<Outcome<Goal>> {
   const read = await readFlows(ctx, operation);
   if (!read.ok) return read;
-  const { pipelineId, stageId } = asked;
+  const { pipelineId } = asked;
   const known = [noFlow, ...read.value.flows.map(({ workflowid }) => workflowid)];
   if (pipelineId !== undefined && !known.includes(pipelineId)) {
     return invalid('pipelineId', 'This CRM account has no such pipeline. Read the pipelines.');
   }
   const candidates = pipelineId === undefined ? known : [pipelineId];
-  const end = candidates.map((id) => endOf(id, stageId, read.value)).find((each) => each !== undefined);
+  const end = candidates.map((id) => endOf(id, asked, read.value)).find((each) => each !== undefined);
   return end === undefined ? stageGoal(asked, candidates, read.value) : { ok: true, value: end };
 }
 
@@ -179,8 +188,9 @@ const ends = {
   lost: { action: 'LoseOpportunity', status: 4, subject: 'Lost' },
 } as const;
 
-async function end(ctx: CallContext, operation: string, { id, kind }: { id: RemoteId; kind: 'won' | 'lost' }) {
-  const { action, status: Status, subject } = ends[kind];
+async function end(ctx: CallContext, operation: string, { id, goal }: Move<EndGoal>) {
+  const { action, status, subject } = ends[goal.kind];
+  const Status = goal.lostReason === undefined ? status : Number(goal.lostReason);
   const OpportunityClose = { subject, 'opportunityid@odata.bind': `/opportunities(${id})` };
   const sent = sending(request(ctx, operation, action), 'POST', { Status, OpportunityClose });
   const done = await ctx.http.text(sent, classify);
@@ -269,6 +279,16 @@ async function toStage(
   return walk(ctx, operation, { target: tracked.set, instanceId, from, to: goal.stageId });
 }
 
+/** Gives a deal that is lost already another reason, when there is one. */
+const changeReason = async (
+  ctx: CallContext,
+  operation: string,
+  { id, goal: { lostReason } }: Move<EndGoal>,
+): Promise<Outcome<void>> =>
+  lostReason === undefined
+    ? { ok: true, value: undefined }
+    : patch(request(ctx, operation, `opportunities(${id})`), ctx, { body: { statuscode: Number(lostReason) } });
+
 /** Opens a won or lost deal again. The vendor then cancels the record of its closing. */
 const reopen = (ctx: CallContext, operation: string, id: RemoteId) =>
   patch(request(ctx, operation, `opportunities(${id})`), ctx, { body: { statecode: 0, statuscode: 1 } });
@@ -281,15 +301,15 @@ interface Move<G> {
 
 type EndGoal = Extract<Goal, { readonly kind: 'won' | 'lost' }>;
 
-/** Wins or loses a deal. One that has ended the same way already stays as it is. */
+/** Wins or loses a deal. One that has ended the same way already stays as it is, but for its lost reason. */
 async function bringToEnd(
   ctx: CallContext,
   operation: string,
-  { id, goal: { kind }, state }: Move<EndGoal> & { readonly state: number },
+  { id, goal, state }: Move<EndGoal> & { readonly state: number },
 ): Promise<Outcome<void>> {
-  if (state === (kind === 'won' ? 1 : 2)) return { ok: true, value: undefined };
+  if (state === (goal.kind === 'won' ? 1 : 2)) return changeReason(ctx, operation, { id, goal });
   const opened = state === 0 ? { ok: true as const, value: undefined } : await reopen(ctx, operation, id);
-  return opened.ok ? end(ctx, operation, { id, kind }) : opened;
+  return opened.ok ? end(ctx, operation, { id, goal }) : opened;
 }
 
 /** Takes a deal out of every flow. A row that is at a stage of the lead stays: the deal is not in that flow yet. */

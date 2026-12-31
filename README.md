@@ -130,6 +130,10 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
 - Leads: the same as contacts, and convert. A disqualified lead is an archived one. Microsoft requires a topic on a lead;
   a new lead gets its organization name as topic, or else its own name, unless `customFields.subject` gives one.
 - Deals (opportunities): list, get, create, update, delete, and search by exact name. A deal links to one contact.
+  - The lost reason of a deal is the status it was lost with: Canceled or Out-Sold, and any that an administrator added.
+    It is written together with a lost stage, or later on a lost deal. Without one a deal is lost as Canceled.
+  - The source of a deal is the source of the lead it came from, and can only be read. The user who signs in needs to be
+    allowed to read leads.
 - Pipelines: list and get, read only. Each business process flow that a deal can be in is one pipeline, with two more
   stages to win and to lose a deal. Deals that are in no flow are in the pipeline `default`.
   Moving a deal to `default` takes it out of its flows.

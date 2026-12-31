@@ -1,4 +1,5 @@
-import { DealCreate, DealUpdate, type JsonObject, LeadConvert, RemoteId } from '@gimble/core';
+import { DealCreate, DealUpdate, FieldDefinition, type JsonObject, LeadConvert, RemoteId } from '@gimble/core';
+import { type FieldCache, TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { deals } from '../../src/deal.js';
 import { convertLead } from '../../src/lead-convert.js';
@@ -348,6 +349,61 @@ describe('converting a lead', () => {
   it('fails when the CRM names no contact', async () => {
     const { got } = await convert({}, [none]);
     expect(got.ok ? undefined : got.error.code).toBe('response_invalid');
+  });
+});
+
+describe('the lost reason and the source of a deal', () => {
+  const reasons = FieldDefinition.parse({
+    objectType: 'deal',
+    key: 'statuscode.lost',
+    label: 'Status Reason',
+    type: 'enum',
+    custom: false,
+    required: false,
+    readOnly: false,
+    unifiedField: 'lostReason',
+    options: ['4', '5'].map((key, order) => ({ key, label: key, active: true, order })),
+  });
+  const cache: FieldCache = {
+    definitions: async () => ({ ok: true, value: [reasons] }),
+    settings: async () => ({ ok: true, value: TenantSettings.parse({}) }),
+  };
+  const change = async (changes: JsonObject, answers: readonly (object | null)[]) => {
+    const { http, sent } = fakeHttp(answers);
+    const ctx = callContext(http, cache);
+    return { got: await deals.update(ctx, deal, { changes: DealUpdate.parse(changes), options: {} }), sent };
+  };
+
+  it('are read from the status of a lost deal and from its lead', async () => {
+    const lost = { ...row, statecode: 2, statuscode: 5, originatingleadid: { leadid: guid(30), leadsourcecode: 8 } };
+    const read = async (held: object) => {
+      const { http, sent } = fakeHttp([held, none, none]);
+      const got = await deals.get(callContext(http, cache), deal, {});
+      return { deal: got.ok ? [got.value.lostReason, got.value.source] : got.error.code, query: sent[0]?.query };
+    };
+    const { deal: held, query } = await read(lost);
+    expect(held).toEqual(['5', '8']);
+    expect(query?.['$expand']).toContain('originatingleadid($select=leadsourcecode)');
+    expect(query?.['$select']?.toString().split(',')).toContain('statuscode');
+    expect(query?.['$select']).not.toContain('.');
+    expect((await read({ ...row, statuscode: 1, originatingleadid: null })).deal).toEqual([undefined, undefined]);
+  });
+
+  it('is the status a deal is lost with, and can change on a lost deal', async () => {
+    const [toLost, lostNow] = [{ stageId: 'lost:default', lostReason: '5' }, { statecode: 2 }];
+    const ended = await change(toLost, [none, open, null, row, none]);
+    const closing = { subject: 'Lost', 'opportunityid@odata.bind': `/opportunities(${deal})` };
+    expect(patches(ended.sent)).toEqual([['LoseOpportunity', { Status: 5, OpportunityClose: closing }]]);
+    const again = [`opportunities(${deal})`, { statuscode: 5 }];
+    expect(patches((await change(toLost, [none, lostNow, null, row, none])).sent)).toEqual([again]);
+    expect(patches((await change({ lostReason: '5' }, [null, row, none])).sent)).toEqual([again]);
+  });
+
+  it('is refused with a stage that is not lost, and when it is no reason of the account', async () => {
+    for (const changes of [{ stageId: 'open', lostReason: '5' }, { lostReason: '3' }]) {
+      const { got, sent } = await change(changes, []);
+      expect([got.ok ? undefined : got.error.issues?.[0]?.path, sent.length]).toEqual(['lostReason', 0]);
+    }
   });
 });
 

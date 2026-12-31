@@ -13,6 +13,9 @@ const openStage = RemoteId.parse('open');
 /** A deal is won or lost by its state, not by a stage of its flow, so each pipeline gets a stage for each. */
 export const endStage = (outcome: 'won' | 'lost', pipelineId: string) => RemoteId.parse(`${outcome}:${pipelineId}`);
 
+/** Whether a stage is the end of a lost deal, in any pipeline. */
+export const isLostStage = (stageId: string) => stageId.startsWith(endStage('lost', ''));
+
 interface Shown {
   readonly id: RemoteId;
   readonly name: string;

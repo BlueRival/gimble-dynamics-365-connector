@@ -6,7 +6,12 @@ import { z } from 'zod';
 
 const Label = z.looseObject({ UserLocalizedLabel: z.looseObject({ Label: z.string() }).nullish() }).nullish();
 const Named = z.looseObject({ Value: z.string().nullish() }).nullish();
-const Choice = z.looseObject({ Value: z.number().int(), Label });
+const Choice = z.looseObject({
+  Value: z.number().int(),
+  Label,
+  /** The state that a status goes with. */
+  State: z.number().int().nullish(),
+});
 
 export const Column = z.looseObject({
   LogicalName: z.string().min(1),

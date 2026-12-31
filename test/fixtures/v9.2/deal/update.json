@@ -48,7 +48,12 @@
         "actualclosedate": null,
         "_parentaccountid_value": "00000000-0000-4000-8000-000000000010",
         "_parentcontactid_value": "00000000-0000-4000-8000-000000000020",
-        "statecode": 0
+        "statecode": 0,
+        "statuscode": 1,
+        "originatingleadid": {
+          "leadid": "00000000-0000-4000-8000-000000000030",
+          "leadsourcecode": 8
+        }
       }
     },
     {

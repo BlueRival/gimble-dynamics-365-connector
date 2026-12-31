@@ -9,8 +9,8 @@
     "method": "GET",
     "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/opportunities",
     "query": {
-      "$select": "createdon,modifiedon,statecode,actualclosedate,name,estimatedvalue,closeprobability,estimatedclosedate,_parentaccountid_value,_parentcontactid_value,_ownerid_value,_transactioncurrencyid_value,new_region,new_seats",
-      "$expand": "transactioncurrencyid($select=isocurrencycode)",
+      "$select": "createdon,modifiedon,statecode,statuscode,actualclosedate,name,estimatedvalue,closeprobability,estimatedclosedate,_parentaccountid_value,_parentcontactid_value,_ownerid_value,_transactioncurrencyid_value,new_region,new_seats",
+      "$expand": "transactioncurrencyid($select=isocurrencycode),originatingleadid($select=leadsourcecode)",
       "$filter": "name eq 'First order'",
       "$orderby": "modifiedon,opportunityid"
     }
@@ -41,7 +41,12 @@
             "actualclosedate": null,
             "_parentaccountid_value": "00000000-0000-4000-8000-000000000010",
             "_parentcontactid_value": "00000000-0000-4000-8000-000000000020",
-            "statecode": 0
+            "statecode": 0,
+            "statuscode": 1,
+            "originatingleadid": {
+              "leadid": "00000000-0000-4000-8000-000000000030",
+              "leadsourcecode": 8
+            }
           }
         ]
       }
