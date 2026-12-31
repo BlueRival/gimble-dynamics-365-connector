@@ -1,22 +1,26 @@
-// Emails as unified emails, which can only be read. Written from:
+// Emails as unified emails. Written from:
 // reference/entities/email
+// Nothing here sends an email. Seen in a trial environment: an email can only be made as a draft. Once it is completed,
+// its text and its people can't change, and its time, direction, owner and record can.
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/core';
 import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
-import { maxLinks, readOnly } from './features.js';
-import { emailOf } from './map/email.js';
-import { recordHandlers } from './records.js';
+import { common, createOnly, kept, maxLinks } from './features.js';
+import { makeThenEnd } from './making.js';
+import { emailOf, emailSent, type EmailWrite } from './map/email.js';
+import { editOf, recordHandlers } from './records.js';
 import { partiesOf } from './vendor/party.js';
 
-const { list, get } = recordHandlers<LoggedEmail, never>({
+const handlers = recordHandlers<LoggedEmail, EmailWrite>({
   objectType: 'email',
   read: emailOf,
-  sent: () => ({ ok: true, value: {} }),
+  sent: emailSent,
   columns: [
     'subject',
     'description',
     'directioncode',
     'senton',
+    'actualend',
     'sender',
     '_regardingobjectid_value',
     '_ownerid_value',
@@ -25,24 +29,30 @@ const { list, get } = recordHandlers<LoggedEmail, never>({
   fields: false,
 });
 
-export const emails: ObjectHandler<LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate> = { list, get };
+export const emails: ObjectHandler<LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate> = {
+  list: handlers.list,
+  get: handlers.get,
+  create: (ctx, input) =>
+    makeThenEnd(ctx, { objectType: 'email', handlers, open: input, after: { ended: input.direction } }),
+  update: (ctx, id, edit) => handlers.update(ctx, id, editOf(edit)),
+  delete: (ctx, id, options) => handlers.remove(ctx, id, options.expectedVersion),
+};
 
 export const emailFeatures: FeatureOf<'email'> = {
-  modifiedSince: 'reliable',
+  ...common,
   searchFields: [],
   customFields: false,
-  optimisticConcurrency: false,
   maxLinks,
   fields: {
-    subject: readOnly,
-    body: readOnly,
-    bodyHtml: readOnly,
-    ownerId: readOnly,
-    at: readOnly,
-    direction: readOnly,
-    from: readOnly,
-    to: readOnly,
-    cc: readOnly,
-    links: readOnly,
+    subject: createOnly,
+    body: createOnly,
+    bodyHtml: createOnly,
+    ownerId: kept,
+    at: kept,
+    direction: kept,
+    from: createOnly,
+    to: createOnly,
+    cc: createOnly,
+    links: kept,
   },
 };

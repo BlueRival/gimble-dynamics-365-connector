@@ -8,7 +8,7 @@
     "method": "GET",
     "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/emails(00000000-0000-4000-8000-000000000090)",
     "query": {
-      "$select": "createdon,modifiedon,subject,description,directioncode,senton,sender,_regardingobjectid_value,_ownerid_value",
+      "$select": "createdon,modifiedon,subject,description,directioncode,senton,actualend,sender,_regardingobjectid_value,_ownerid_value",
       "$expand": "email_activity_parties($select=participationtypemask,addressused,_partyid_value)"
     }
   },

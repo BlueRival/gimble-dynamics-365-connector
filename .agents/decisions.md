@@ -72,8 +72,14 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - pipelines that start with a lead: each row of such a flow needs its lead (`400`, `0x80040216`), and a deal created
     with its `processid` is in no flow, though the vendor answers `204` (both seen in a trial environment, 2026-12-31).
     So a deal gets into one only by converting a lead; a create or a move that names one is `validation_failed`.
-  - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only;
-    `body` is the text of `description`, which holds HTML. note:
+  - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`;
+    `body` is the text of `description`, which holds HTML. A new email is a draft with addresses that need no record
+    (`addressused`), then completed with `partial` on failure: status Received (4) for one that came in, else Completed
+    (2). Not Sent (3), since the vendor then sets `senton` to the moment of the write, and `senton` can't be written. So
+    `at` is `senton`, else `actualend`, which is what is written, else `createdon`. Once completed, a change of the
+    subject, the description or the people is refused (`405`, `0x8004023b`), so they are create only; the time, the
+    direction, the owner and the record can change. None of this sends the email. All seen in a trial environment,
+    2026-12-31. note:
     `annotations`, linked by `objectid`; attachment content is not read in version 1 (files come later).
   - activity links: one record, through `regardingobjectid_<table>_<activity>`. For calls and meetings, the contact
     parties also fill the contact links on reading.
