@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.6 - 2026-12-31
+
+- Leads and tasks: a status that belongs to another state than the record is in can be written.
+
 ## 0.1.5 - 2026-12-31
 
 - Deals: `lostReason` can be read and written, and `source` can be read.
