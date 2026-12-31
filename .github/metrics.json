@@ -1,9 +1,9 @@
 {
   "coverage": {
     "lines": 99.53,
-    "branches": 93.07,
+    "branches": 93.29,
     "functions": 99.47,
-    "statements": 98.66
+    "statements": 98.81
   },
   "testSeconds": 0.7,
   "lintWarnings": 0,
