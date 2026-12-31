@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.0 - 2026-12-31
+
+- `companies` are now `organizations`, and every name with company in it follows, such as `organizationId`.
+- Every organization has the type `company`.
+- Needs `@gimble/core` 0.1.
+
 ## 0.0.16 - 2026-12-30
 
 - Changed: the license is now the Apache License 2.0, which includes a patent grant. It was MIT. Versions up to 0.0.15 keep the MIT license.
