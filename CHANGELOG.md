@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.3 - 2026-12-31
+
+- Deals: a won or lost deal can be moved to an open stage, or ended the other way.
+
 ## 0.1.2 - 2026-12-31
 
 - Calls: `outcome` can be read and written.

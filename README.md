@@ -134,7 +134,7 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
   stages to win and to lose a deal. Deals that are in no flow are in the pipeline `default`.
   A flow that starts with a lead holds only deals that came from a converted lead. No other deal can be put in it.
 - The stage of a deal: moving a deal goes through every stage on the way, one request each, as Microsoft requires. A deal
-  that is won or lost cannot be moved; that returns `unsupported`. Reading deals takes up to three requests more for each
+  that is won or lost is opened again when it is moved to an open stage, or ended the other way. Reading deals takes up to three requests more for each
   page, and one more for each flow, and a page holds at most 200 deals.
 - Tasks, calls and meetings (appointments): list, get, create, update and delete. Each is linked to one organization, contact,
   deal or lead. The contacts on a call or a meeting are also in its links when it is read.
