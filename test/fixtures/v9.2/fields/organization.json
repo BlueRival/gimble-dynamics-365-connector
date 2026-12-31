@@ -1493,7 +1493,7 @@
   ],
   "definitions": [
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "accountid",
       "label": "Accountid",
       "type": "unsupported",
@@ -1503,7 +1503,7 @@
       "unifiedField": "id"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "name",
       "label": "Name",
       "type": "text",
@@ -1514,7 +1514,7 @@
       "maxLength": 160
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "websiteurl",
       "label": "Websiteurl",
       "type": "url",
@@ -1525,7 +1525,7 @@
       "maxLength": 200
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "industrycode",
       "label": "Industrycode",
       "type": "enum",
@@ -1549,7 +1549,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "description",
       "label": "Description",
       "type": "textarea",
@@ -1560,7 +1560,7 @@
       "maxLength": 2000
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "numberofemployees",
       "label": "Numberofemployees",
       "type": "number",
@@ -1570,7 +1570,7 @@
       "unifiedField": "employeeCount"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "revenue",
       "label": "Revenue",
       "type": "money",
@@ -1581,20 +1581,20 @@
       "decimals": 2
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "parentaccountid",
       "label": "Parentaccountid",
       "type": "reference",
       "custom": false,
       "required": false,
       "readOnly": false,
-      "unifiedField": "parentCompanyId",
+      "unifiedField": "parentOrganizationId",
       "referenceTo": [
-        "company"
+        "organization"
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "emailaddress1",
       "label": "Emailaddress1",
       "type": "email",
@@ -1605,7 +1605,7 @@
       "maxLength": 100
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "telephone1",
       "label": "Telephone1",
       "type": "phone",
@@ -1616,7 +1616,7 @@
       "maxLength": 50
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "telephone2",
       "label": "Telephone2",
       "type": "phone",
@@ -1627,7 +1627,7 @@
       "maxLength": 50
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "fax",
       "label": "Fax",
       "type": "phone",
@@ -1638,7 +1638,7 @@
       "maxLength": 50
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "statecode",
       "label": "Statecode",
       "type": "unsupported",
@@ -1648,7 +1648,7 @@
       "unifiedField": "status"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "statuscode",
       "label": "Statuscode",
       "type": "enum",
@@ -1671,7 +1671,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address1_line1",
       "label": "Address1 Line1",
       "type": "text",
@@ -1682,7 +1682,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address1_line2",
       "label": "Address1 Line2",
       "type": "text",
@@ -1693,7 +1693,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address1_line3",
       "label": "Address1 Line3",
       "type": "text",
@@ -1704,7 +1704,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address1_city",
       "label": "Address1 City",
       "type": "text",
@@ -1715,7 +1715,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address1_stateorprovince",
       "label": "Address1 Stateorprovince",
       "type": "text",
@@ -1726,7 +1726,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address1_postalcode",
       "label": "Address1 Postalcode",
       "type": "text",
@@ -1737,7 +1737,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address1_country",
       "label": "Address1 Country",
       "type": "text",
@@ -1748,7 +1748,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address2_line1",
       "label": "Address2 Line1",
       "type": "text",
@@ -1759,7 +1759,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address2_line2",
       "label": "Address2 Line2",
       "type": "text",
@@ -1770,7 +1770,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address2_line3",
       "label": "Address2 Line3",
       "type": "text",
@@ -1781,7 +1781,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address2_city",
       "label": "Address2 City",
       "type": "text",
@@ -1792,7 +1792,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address2_stateorprovince",
       "label": "Address2 Stateorprovince",
       "type": "text",
@@ -1803,7 +1803,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address2_postalcode",
       "label": "Address2 Postalcode",
       "type": "text",
@@ -1814,7 +1814,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address2_country",
       "label": "Address2 Country",
       "type": "text",
@@ -1825,7 +1825,7 @@
       "maxLength": 250
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "createdon",
       "label": "Createdon",
       "type": "datetime",
@@ -1835,7 +1835,7 @@
       "unifiedField": "createdAt"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "modifiedon",
       "label": "Modifiedon",
       "type": "datetime",
@@ -1845,7 +1845,7 @@
       "unifiedField": "updatedAt"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "ownerid",
       "label": "Ownerid",
       "type": "user",
@@ -1855,7 +1855,7 @@
       "unifiedField": "ownerId"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "transactioncurrencyid",
       "label": "Transactioncurrencyid",
       "type": "reference",
@@ -1864,7 +1864,7 @@
       "readOnly": true
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_code",
       "label": "New Code",
       "type": "text",
@@ -1874,7 +1874,7 @@
       "maxLength": 50
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_memo",
       "label": "New Memo",
       "type": "textarea",
@@ -1884,7 +1884,7 @@
       "maxLength": 2000
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_seats",
       "label": "New Seats",
       "type": "number",
@@ -1893,7 +1893,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_budget",
       "label": "New Budget",
       "type": "money",
@@ -1903,7 +1903,7 @@
       "decimals": 2
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_active",
       "label": "New Active",
       "type": "boolean",
@@ -1912,7 +1912,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_renewal",
       "label": "New Renewal",
       "type": "date",
@@ -1921,7 +1921,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_checked",
       "label": "New Checked",
       "type": "datetime",
@@ -1930,7 +1930,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_billingemail",
       "label": "New Billingemail",
       "type": "email",
@@ -1940,7 +1940,7 @@
       "maxLength": 100
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_desk",
       "label": "New Desk",
       "type": "phone",
@@ -1950,7 +1950,7 @@
       "maxLength": 30
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_portal",
       "label": "New Portal",
       "type": "url",
@@ -1960,7 +1960,7 @@
       "maxLength": 200
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_region",
       "label": "New Region",
       "type": "enum",
@@ -1983,7 +1983,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_tags",
       "label": "New Tags",
       "type": "multi_enum",
@@ -2006,7 +2006,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_partner",
       "label": "New Partner",
       "type": "reference",
@@ -2014,11 +2014,11 @@
       "required": false,
       "readOnly": false,
       "referenceTo": [
-        "company"
+        "organization"
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "new_manager",
       "label": "New Manager",
       "type": "user",

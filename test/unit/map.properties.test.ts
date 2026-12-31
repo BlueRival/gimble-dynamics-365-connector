@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { environmentOf, lookupTableAt } from '../../src/api.js';
 import { appointmentUnified, phonecallUnified, taskUnified } from '../../src/map/activity.js';
 import { callOf } from '../../src/map/call.js';
-import { accountUnified, companyOf } from '../../src/map/company.js';
+import { accountUnified, organizationOf } from '../../src/map/organization.js';
 import { contactOf, contactUnified } from '../../src/map/contact.js';
 import { dealOf, opportunityUnified } from '../../src/map/deal.js';
 import { emailOf } from '../../src/map/email.js';
@@ -36,7 +36,7 @@ const ofColumns = (columns: readonly string[]) =>
     { maxKeys: 12 },
   );
 const readers = [
-  ['company', companyOf, Object.keys(accountUnified)],
+  ['organization', organizationOf, Object.keys(accountUnified)],
   ['contact', contactOf, Object.keys(contactUnified)],
   ['lead', leadOf, Object.keys(leadUnified)],
   ['deal', dealOf, [...Object.keys(opportunityUnified), 'actualclosedate', 'gimble.place']],

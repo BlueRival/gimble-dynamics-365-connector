@@ -25,17 +25,17 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   `microsoftdynamics.*` hosts) are not in version 1.
 - Objects:
   - user: `systemusers`, read only. `isdisabled` sets `active`. Application users (`applicationid` set) are left out.
-  - company: `accounts`. `domain` is read from `websiteurl` and written to it by core's `domainToWebsite`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
+  - organization: `type` is always `company`, the one kind this connector gives. `accounts`. `domain` is read from `websiteurl` and written to it by core's `domainToWebsite`. contact: `contacts`; `organizationId` from `parentcustomerid` when it points to an account, and
     written with `parentcustomerid_account@odata.bind`.
-  - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, company and deal ids come from
+  - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, organization and deal ids come from
     `parentcontactid`, `parentaccountid` and `qualifyingopportunityid`. A disqualified lead is archived. The required
-    `subject` of a new lead is its company name, else its own name, unless `customFields` gives it.
+    `subject` of a new lead is its organization name, else its own name, unless `customFields` gives it.
   - lead convert: declared, the `QualifyLead` action (`CreateAccount`, `CreateContact`, `CreateOpportunity` from
-    `create` and `deal`). An `existing` contact or company is first set on the lead. The name, stage, close date and
-    owner of the deal, and the owner of the new contact and company, are written after the action, with `partial` on
+    `create` and `deal`). An `existing` contact or organization is first set on the lead. The name, stage, close date and
+    owner of the deal, and the owner of the new contact and organization, are written after the action, with `partial` on
     failure.
   - deal: `opportunities`. `status` is always `active`: `statecode` is Open, Won or Lost, which is the `outcome`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
-    `estimatedclosedate`; `companyId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
+    `estimatedclosedate`; `organizationId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
     `statecode` (Open, Won, Lost). `closedAt` is `createdon` of the completed `opportunityclose` of the deal, which the
     vendor makes when a deal is closed and cancels when it is opened again
     (https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/opportunityclose). `actualclosedate` and
@@ -69,8 +69,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   they arrive through `list` as updates; `masterid` goes into `customFields`.
 - Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`; on `telephone1`, `telephone2` and
   `mobilephone`; on `fullname` of contacts and leads, from which only the exact name is kept, because the filter ignores
-  case (the vendor's page on filters has an example with `fullname`); on `name` of companies and deals; on `internalemailaddress` of users; and `contains` on `websiteurl`, from which
-  only companies of exactly the domain are kept. `searchConsistency: immediate` (inferred: the filter reads the record store).
+  case (the vendor's page on filters has an example with `fullname`); on `name` of organizations and deals; on `internalemailaddress` of users; and `contains` on `websiteurl`, from which
+  only organizations of exactly the domain are kept. `searchConsistency: immediate` (inferred: the filter reads the record store).
 - Concurrency: `optimisticConcurrency: true`. `version` is the record's `@odata.etag`; `expectedVersion` is sent as
   `If-Match`, and `412` with `ConcurrencyVersionMismatch` is `conflict`. Clearing a field sends `null`.
 - Duplicates: the vendor suppresses duplicate detection on API writes by default. The connector keeps that default,
@@ -98,7 +98,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   a get send no `$select`, and the answer then holds every column (stated in the docs, not seen against an environment).
 - Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
   (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
-  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; whether `websiteurl` (format Url) takes a bare domain such as `example.com`, which the reference does not say; the order of a
+  and organization ids on a qualified lead; the link names of activities and notes to leads and opportunities; whether `websiteurl` (format Url) takes a bare domain such as `example.com`, which the reference does not say; the order of a
   flow's stages; the address of `RetrieveActivePath` and the order of its answer; the link column of the vendor's own
   flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
   to one table; which status a duplicate returns (412 or 500), and a change of a closed record.

@@ -1,7 +1,7 @@
 import { type ConnectorVersion, type CrmConnector, UsageError } from '@gimble/core/connector';
 import { allowedHosts, API_VERSION } from './api.js';
 import { authFor } from './auth.js';
-import { companies, companyFeatures } from './company.js';
+import { organizations, organizationFeatures } from './organization.js';
 import { contactFeatures, contacts } from './contact.js';
 import { dealFeatures, deals } from './deal.js';
 import { taskFeatures, tasks } from './task.js';
@@ -21,7 +21,7 @@ export type { Dynamics365Options } from './options.js';
 const version: ConnectorVersion = {
   features: {
     user: userFeatures,
-    company: companyFeatures,
+    organization: organizationFeatures,
     contact: contactFeatures,
     lead: leadFeatures,
     deal: dealFeatures,
@@ -34,7 +34,7 @@ const version: ConnectorVersion = {
   },
   objects: {
     user: users,
-    company: companies,
+    organization: organizations,
     contact: contacts,
     lead: leads,
     deal: deals,

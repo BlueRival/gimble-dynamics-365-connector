@@ -26,9 +26,9 @@ const handlers = recordHandlers<Lead, Write>({
   active: 'statecode ne 2',
 });
 
-/** The topic of a new lead, which this CRM requires: its company, else its name. */
-const topicOf = ({ companyName, firstName, lastName }: LeadCreate) =>
-  companyName ?? [firstName, lastName].filter((part) => part !== undefined).join(' ');
+/** The topic of a new lead, which this CRM requires: its organization, else its name. */
+const topicOf = ({ organizationName, firstName, lastName }: LeadCreate) =>
+  organizationName ?? [firstName, lastName].filter((part) => part !== undefined).join(' ');
 
 export const leads: LeadHandler = {
   list: handlers.list,
@@ -52,7 +52,7 @@ export const leadFeatures: FeatureOf<'lead'> = {
     lastName: required,
     title: readWrite,
     ownerId: kept,
-    companyName: readWrite,
+    organizationName: readWrite,
     website: readWrite,
     source: readWrite,
     leadStatus: kept,
@@ -62,7 +62,7 @@ export const leadFeatures: FeatureOf<'lead'> = {
     converted: readOnly,
     convertedAt: unreadable,
     convertedContactId: readOnly,
-    convertedCompanyId: readOnly,
+    convertedOrganizationId: readOnly,
     convertedDealId: readOnly,
     status: readOnly,
   },

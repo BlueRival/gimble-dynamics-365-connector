@@ -7,7 +7,7 @@
     "industry": "1",
     "description": "An example company",
     "employeeCount": 50,
-    "parentCompanyId": "00000000-0000-4000-8000-000000000011",
+    "parentOrganizationId": "00000000-0000-4000-8000-000000000011",
     "addresses": [
       {
         "kind": "billing",

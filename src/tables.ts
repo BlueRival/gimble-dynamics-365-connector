@@ -11,7 +11,7 @@ export interface Table {
 
 export const tables = {
   user: { name: 'systemuser', set: 'systemusers', key: 'systemuserid' },
-  company: { name: 'account', set: 'accounts', key: 'accountid' },
+  organization: { name: 'account', set: 'accounts', key: 'accountid' },
   contact: { name: 'contact', set: 'contacts', key: 'contactid' },
   lead: { name: 'lead', set: 'leads', key: 'leadid' },
   deal: { name: 'opportunity', set: 'opportunities', key: 'opportunityid' },
@@ -24,7 +24,7 @@ export const tables = {
 
 const objectTypes = new Map<string, ObjectType>([
   ['systemuser', 'user'],
-  ['account', 'company'],
+  ['account', 'organization'],
   ['contact', 'contact'],
   ['lead', 'lead'],
   ['opportunity', 'deal'],

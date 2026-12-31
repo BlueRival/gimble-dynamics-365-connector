@@ -1,7 +1,7 @@
-// How accounts become unified companies and back, written from:
+// How accounts become unified organizations and back, written from:
 // reference/entities/account
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import { Company, type CompanyUpdate, EmailAddress, type JsonObject } from '@gimble/core';
+import { Organization, type OrganizationUpdate, EmailAddress, type JsonObject } from '@gimble/core';
 import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/core/connector';
 import { tables } from '../tables.js';
 import type { Row } from '../vendor/record.js';
@@ -25,7 +25,7 @@ import {
 } from './record.js';
 
 const points: Points = {
-  noun: 'a company',
+  noun: 'an organization',
   phones: { work: 'telephone1', other: 'telephone2', fax: 'fax' },
   addresses: { billing: 'address1', shipping: 'address2' },
 };
@@ -40,7 +40,7 @@ export const accountUnified: UnifiedFields = {
   description: 'description',
   numberofemployees: 'employeeCount',
   revenue: 'annualRevenue',
-  parentaccountid: 'parentCompanyId',
+  parentaccountid: 'parentOrganizationId',
   emailaddress1: 'emails',
   statecode: 'status',
   ...pointsUnified(points),
@@ -51,10 +51,11 @@ function emailOf(record: Row) {
   return data === undefined ? [] : [data];
 }
 
-/** The unified company of an account. A deactivated or merged account is archived. */
-export function companyOf(record: Row, view: View): Company {
+/** The unified organization of an account. A deactivated or merged account is archived. */
+export function organizationOf(record: Row, view: View): Organization {
   const website = text(record, 'websiteurl');
-  return Company.parse({
+  return Organization.parse({
+    type: 'company',
     ...baseOf(record, view),
     name: text(record, 'name') ?? record.id,
     ...entry('website', website),
@@ -63,7 +64,7 @@ export function companyOf(record: Row, view: View): Company {
     ...entry('description', text(record, 'description')),
     ...entry('employeeCount', countAt(record, 'numberofemployees')),
     ...entry('annualRevenue', amountAt(record, 'revenue', view)),
-    ...entry('parentCompanyId', linkedId(record, 'parentaccountid')),
+    ...entry('parentOrganizationId', linkedId(record, 'parentaccountid')),
     emails: emailOf(record),
     phones: phonesOf(record, points),
     addresses: addressesOf(record, points),
@@ -71,8 +72,8 @@ export function companyOf(record: Row, view: View): Company {
   });
 }
 
-/** The account columns to send for a create or an update of a company. The fields to clear are emptied first. */
-export function accountSent(given: CompanyUpdate, view: View, emptied: readonly string[]): Outcome<JsonObject> {
+/** The account columns to send for a create or an update of an organization. The fields to clear are emptied first. */
+export function accountSent(given: OrganizationUpdate, view: View, emptied: readonly string[]): Outcome<JsonObject> {
   const written = domainToWebsite({ changes: given, clear: emptied });
   if (!written.ok) return written;
   const { changes, clear } = written.value;
@@ -88,7 +89,10 @@ export function accountSent(given: CompanyUpdate, view: View, emptied: readonly 
     { ok: true, value: clearedSent(accountUnified, clear, links) },
     { ok: true, value: plain },
     optionSent('industry', 'industrycode', changes.industry),
-    fieldLinkSent('parentCompanyId', 'parentaccountid', { table: tables.company, id: changes.parentCompanyId }),
+    fieldLinkSent('parentOrganizationId', 'parentaccountid', {
+      table: tables.organization,
+      id: changes.parentOrganizationId,
+    }),
     ownerSent(changes.ownerId),
     phonesSent(changes.phones, points),
     addressesSent(changes.addresses, points),

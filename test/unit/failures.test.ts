@@ -1,6 +1,6 @@
 import {
-  CompanyCreate,
-  CompanyUpdate,
+  OrganizationCreate,
+  OrganizationUpdate,
   DealUpdate,
   FieldDefinition,
   type JsonObject,
@@ -9,7 +9,7 @@ import {
 } from '@gimble/core';
 import { type CallContext, type FieldCache, fail, type Outcome, TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
-import { companies } from '../../src/company.js';
+import { organizations } from '../../src/organization.js';
 import { deals } from '../../src/deal.js';
 import { fields } from '../../src/fields.js';
 import { convertLead } from '../../src/lead-convert.js';
@@ -43,7 +43,7 @@ const tables = { value: [{ LogicalName: 'new_flow', EntitySetName: 'new_flows', 
 const place = { [key]: instance, _bpf_opportunityid_value: deal, _activestageid_value: first, statecode: 0 };
 const [row, open] = [{ opportunityid: deal, name: 'First order', statecode: 0 }, { statecode: 0 }];
 const link = FieldDefinition.parse({
-  objectType: 'company',
+  objectType: 'organization',
   key: 'new_partner',
   label: 'Partner',
   type: 'reference',
@@ -65,7 +65,7 @@ const codeOf = (got: Ended | undefined) => (got?.ok === true ? 'ok' : got?.error
 const move = (ctx: CallContext) =>
   deals.update(ctx, deal, { changes: DealUpdate.parse({ stageId: second }), options: {} });
 const create = (more: JsonObject) => (ctx: CallContext) =>
-  companies.create?.(ctx, CompanyCreate.parse({ name: 'Example Co', ...more }));
+  organizations.create?.(ctx, OrganizationCreate.parse({ name: 'Example Co', ...more }));
 const partner = {
   customFields: { new_partner: { type: 'reference', value: { id: guid(20), objectType: 'contact' } } },
 };
@@ -73,9 +73,9 @@ const partner = {
 type Call = (ctx: CallContext) => Promise<Outcome<object | undefined>> | undefined;
 /** Each call with the answers before the one that cannot be read. */
 const calls: readonly (readonly [string, readonly object[], Call])[] = [
-  ['a page of a list', [], (ctx) => companies.list?.(ctx, {})],
-  ['a record', [], (ctx) => companies.get?.(ctx, guid(1), {})],
-  ['a page of a search', [], (ctx) => companies.search?.(ctx, { field: 'domain', value: 'example.com' })],
+  ['a page of a list', [], (ctx) => organizations.list?.(ctx, {})],
+  ['a record', [], (ctx) => organizations.get?.(ctx, guid(1), {})],
+  ['a page of a search', [], (ctx) => organizations.search?.(ctx, { field: 'domain', value: 'example.com' })],
   ['a new record', [], create({})],
   ['the currencies of a write', [], create({ annualRevenue: { amount: '1', currency: 'EUR' } })],
   ['the relationships of a write', [], create(partner)],
@@ -114,7 +114,7 @@ describe('a refusal', () => {
     const won = known?.ok === true ? known.value.stages.find(({ outcome }) => outcome === 'won')?.id : end;
     const path = { value: [first, second].map((processstageid) => ({ processstageid })) };
     const got = [
-      await companies.delete?.(refusing([]).ctx, guid(1), {}),
+      await organizations.delete?.(refusing([]).ctx, guid(1), {}),
       await notes.delete(refusing([]).ctx, guid(1), {}),
       await move(refusing([flows, stages, open, tables, { value: [place] }, path]).ctx),
       await deals.update(refusing([flows, stages, open]).ctx, deal, {
@@ -127,7 +127,7 @@ describe('a refusal', () => {
 
   it('ends a conversion before the lead is qualified, when its records cannot be set', async () => {
     const { ctx, sent } = refusing([]);
-    const input = { contact: { mode: 'existing', id: guid(20) }, company: { mode: 'none' } };
+    const input = { contact: { mode: 'existing', id: guid(20) }, organization: { mode: 'none' } };
     expect(codeOf(await convertLead(ctx, guid(30), LeadConvert.parse(input)))).toBe('permission_denied');
     expect(sent).toEqual([]);
   });
@@ -142,12 +142,12 @@ describe('the fields or settings of the account', () => {
   ])('fail every call on a record when the %s cannot be read, before anything is sent', async (_name, broken) => {
     const { http, sent } = fakeHttp([]);
     const ctx = callContext(http, broken);
-    const edit = { changes: CompanyUpdate.parse({ name: 'x' }), options: {} };
+    const edit = { changes: OrganizationUpdate.parse({ name: 'x' }), options: {} };
     const got = [
-      await companies.list?.(ctx, {}),
-      await companies.get?.(ctx, guid(1), {}),
+      await organizations.list?.(ctx, {}),
+      await organizations.get?.(ctx, guid(1), {}),
       await create({})(ctx),
-      await companies.update?.(ctx, guid(1), edit),
+      await organizations.update?.(ctx, guid(1), edit),
     ];
     expect(got.map(codeOf)).toEqual(got.map(() => 'permission_denied'));
     expect(sent).toEqual([]);

@@ -214,16 +214,16 @@ describe('moving a deal', () => {
 });
 
 describe('converting a lead', () => {
-  const [lead, contact, company, user] = [guid(30), guid(20), guid(10), guid(1)];
+  const [lead, contact, organization, user] = [guid(30), guid(20), guid(10), guid(1)];
   const convert = async (input: JsonObject, answers: readonly (object | null)[]) => {
     const { http, sent } = fakeHttp(answers);
-    const parsed = LeadConvert.parse({ contact: { mode: 'create' }, company: { mode: 'create' }, ...input });
+    const parsed = LeadConvert.parse({ contact: { mode: 'create' }, organization: { mode: 'create' }, ...input });
     return { got: await convertLead(callContext(http), lead, parsed), sent };
   };
   const made = {
     value: [
       { contactid: contact },
-      { accountid: company },
+      { accountid: organization },
       { opportunityid: deal, accountid: guid(5), contactid: guid(6) },
     ],
   };
@@ -231,11 +231,11 @@ describe('converting a lead', () => {
   it('gives every record that was made to the owner', async () => {
     const answers = [made, null, null, null];
     const { got, sent } = await convert({ ownerId: user, deal: { name: 'First order' } }, answers);
-    expect(got).toEqual({ ok: true, value: { contactId: contact, companyId: company, dealId: deal } });
+    expect(got).toEqual({ ok: true, value: { contactId: contact, organizationId: organization, dealId: deal } });
     const owner = { 'ownerid@odata.bind': `/systemusers(${user})` };
     expect(patches(sent).slice(1)).toEqual([
       [`contacts(${contact})`, owner],
-      [`accounts(${company})`, owner],
+      [`accounts(${organization})`, owner],
       [`opportunities(${deal})`, { name: 'First order', ...owner }],
     ]);
   });
@@ -245,7 +245,7 @@ describe('converting a lead', () => {
     const { got } = await convert(deals, [made, null, flows, stages]);
     expect(got.ok ? undefined : got.error.partial).toEqual([
       { objectType: 'contact', id: contact },
-      { objectType: 'company', id: company },
+      { objectType: 'organization', id: organization },
       { objectType: 'deal', id: deal },
     ]);
   });

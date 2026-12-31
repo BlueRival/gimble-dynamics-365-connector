@@ -1190,9 +1190,9 @@
       "custom": false,
       "required": false,
       "readOnly": false,
-      "unifiedField": "companyId",
+      "unifiedField": "organizationId",
       "referenceTo": [
-        "company",
+        "organization",
         "contact"
       ]
     },

@@ -1,6 +1,6 @@
 import {
-  CompanyCreate,
-  CompanyUpdate,
+  OrganizationCreate,
+  OrganizationUpdate,
   type ContactCreate,
   FieldDefinition,
   FieldKey,
@@ -14,7 +14,7 @@ import {
 import { type FieldCache, type HttpRequest, type Outcome, TenantSettings, UsageError } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { calls } from '../../src/call.js';
-import { companies } from '../../src/company.js';
+import { organizations } from '../../src/organization.js';
 import { contacts } from '../../src/contact.js';
 import { deals } from '../../src/deal.js';
 import { fields } from '../../src/fields.js';
@@ -31,7 +31,7 @@ const id = guid(1);
 const strange = RemoteId.parse('1)/../WhoAmI(');
 const definition = (key: string, type: string, more: JsonObject = {}) =>
   FieldDefinition.parse({
-    objectType: 'company',
+    objectType: 'organization',
     key,
     label: key,
     type,
@@ -52,7 +52,7 @@ const codeOf = (got: Ended | undefined) => (got?.ok === true ? 'ok' : got?.error
 const pathOf = (got: Ended | undefined) => got?.error?.issues?.[0]?.path;
 const bodyOf = (request: HttpRequest | undefined) => (request?.body?.kind === 'json' ? request.body.value : undefined);
 const contact = { objectType: 'contact', id: guid(20) } as const;
-const company = { objectType: 'company', id: guid(10) } as const;
+const organization = { objectType: 'organization', id: guid(10) } as const;
 
 describe('options', () => {
   it('refuses options without a client secret', () => {
@@ -60,14 +60,14 @@ describe('options', () => {
   });
 });
 
-describe('the domain of a company', () => {
+describe('the domain of an organization', () => {
   it('is written as its website, and refused when it differs from the website', async () => {
     const { http, sent } = fakeHttp([{ accountid: id }]);
     const ctx = callContext(http, cacheOf());
-    await companies.create?.(ctx, CompanyCreate.parse({ name: 'Example Co', domain: 'www.example.test' }));
+    await organizations.create?.(ctx, OrganizationCreate.parse({ name: 'Example Co', domain: 'www.example.test' }));
     expect(bodyOf(sent[0])).toEqual({ name: 'Example Co', websiteurl: 'example.test' });
-    const changes = CompanyUpdate.parse({ domain: 'example.test', website: 'https://other.test' });
-    expect(pathOf(await companies.update?.(ctx, id, { changes, options: {} }))).toBe('domain');
+    const changes = OrganizationUpdate.parse({ domain: 'example.test', website: 'https://other.test' });
+    expect(pathOf(await organizations.update?.(ctx, id, { changes, options: {} }))).toBe('domain');
   });
 });
 
@@ -77,11 +77,11 @@ describe('an id or a version that is not one of this CRM', () => {
     const ctx = callContext(http);
     const edit = { changes: {}, options: {} };
     const got = [
-      await companies.get?.(ctx, strange, {}),
-      await companies.update?.(ctx, strange, edit),
-      await companies.delete?.(ctx, strange, {}),
-      await leads.convert?.(ctx, strange, { contact: { mode: 'create' }, company: { mode: 'none' } }),
-      await contacts.create?.(ctx, { lastName: 'Example', companyId: strange }),
+      await organizations.get?.(ctx, strange, {}),
+      await organizations.update?.(ctx, strange, edit),
+      await organizations.delete?.(ctx, strange, {}),
+      await leads.convert?.(ctx, strange, { contact: { mode: 'create' }, organization: { mode: 'none' } }),
+      await contacts.create?.(ctx, { lastName: 'Example', organizationId: strange }),
     ];
     expect(got.map(codeOf)).toEqual(['not_found', 'not_found', 'not_found', 'not_found', 'validation_failed']);
     expect(sent).toEqual([]);
@@ -91,8 +91,8 @@ describe('an id or a version that is not one of this CRM', () => {
     const { http, sent } = fakeHttp([]);
     const options = { expectedVersion: 'W/"1"\r\nx: y' };
     const got = [
-      await companies.update?.(callContext(http), id, { changes: { name: 'New' }, options }),
-      await companies.delete?.(callContext(http), id, options),
+      await organizations.update?.(callContext(http), id, { changes: { name: 'New' }, options }),
+      await organizations.delete?.(callContext(http), id, options),
     ];
     expect(got.map(pathOf)).toEqual(['expectedVersion', 'expectedVersion']);
     expect(sent).toEqual([]);
@@ -104,9 +104,9 @@ describe('versions', () => {
     const { http, sent } = fakeHttp([null, { accountid: id }, null, { accountid: id }, null]);
     const ctx = callContext(http);
     const version = 'W/"1001"';
-    await companies.update?.(ctx, id, { changes: { name: 'New' }, options: { expectedVersion: version } });
-    await companies.update?.(ctx, id, { changes: { name: 'New' }, options: {} });
-    await companies.delete?.(ctx, id, { expectedVersion: version });
+    await organizations.update?.(ctx, id, { changes: { name: 'New' }, options: { expectedVersion: version } });
+    await organizations.update?.(ctx, id, { changes: { name: 'New' }, options: {} });
+    await organizations.delete?.(ctx, id, { expectedVersion: version });
     expect([sent[0], sent[2], sent[4]].map((each) => each?.headers?.['if-match'])).toEqual([version, '*', version]);
   });
 });
@@ -119,19 +119,19 @@ describe('an environment with more columns than an address can name', () => {
     const row = { accountid: id, name: 'Example', new_a_custom_column_1499: 'last' };
     const { http, sent } = fakeHttp([{ value: [row] }, row]);
     const ctx = callContext(http, many(1500));
-    const got = [await companies.list?.(ctx, {}), await companies.get?.(ctx, id, {})];
+    const got = [await organizations.list?.(ctx, {}), await organizations.get?.(ctx, id, {})];
     expect(sent.map(({ query }) => Object.keys(query ?? {}))).toEqual([
       ['$expand', '$filter', '$orderby'],
       ['$expand'],
     ]);
-    const company = { customFields: { new_a_custom_column_1499: { type: 'text', value: 'last' } } };
-    expect(got).toMatchObject([{ value: { items: [company] } }, { value: company }]);
+    const organization = { customFields: { new_a_custom_column_1499: { type: 'text', value: 'last' } } };
+    expect(got).toMatchObject([{ value: { items: [organization] } }, { value: organization }]);
   });
 
   it('names the columns while they fit, and those asked for in an environment with many', async () => {
     const { http, sent } = fakeHttp([{ value: [] }, { value: [] }]);
-    await companies.list?.(callContext(http, many(500)), {});
-    await companies.list?.(callContext(http, many(1500)), { fields: [FieldKey.parse('new_a_custom_column_7')] });
+    await organizations.list?.(callContext(http, many(500)), {});
+    await organizations.list?.(callContext(http, many(1500)), { fields: [FieldKey.parse('new_a_custom_column_7')] });
     expect(sent.map(({ query }) => query?.['$select']?.includes('new_a_custom_column_7'))).toEqual([true, true]);
   });
 });
@@ -141,10 +141,10 @@ describe('pages', () => {
     const next = 'https://example.api.crm4.dynamics.com/api/data/v9.2/accounts?$skiptoken=2';
     const { http, sent } = fakeHttp([{ value: [], '@odata.nextLink': next }, { value: [] }]);
     const ctx = callContext(http);
-    const first = await companies.list?.(ctx, { pageSize: 50 });
-    const second = await companies.list?.(ctx, { cursor: next });
+    const first = await organizations.list?.(ctx, { pageSize: 50 });
+    const second = await organizations.list?.(ctx, { cursor: next });
     const other = await contacts.list?.(ctx, { cursor: next });
-    const outside = await companies.list?.(ctx, { cursor: 'https://example.test/accounts?x=1' });
+    const outside = await organizations.list?.(ctx, { cursor: 'https://example.test/accounts?x=1' });
     expect(first).toEqual({ ok: true, value: { items: [], nextCursor: next } });
     expect([second, other, outside].map(codeOf)).toEqual(['ok', 'validation_failed', 'validation_failed']);
     expect(sent[0]?.headers?.['prefer']).toContain('odata.maxpagesize=50,');
@@ -155,16 +155,16 @@ describe('pages', () => {
 describe('searches', () => {
   it('writes a quote inside a value twice, so that the value stays a value', async () => {
     const { http, sent } = fakeHttp([{ value: [] }]);
-    await companies.search?.(callContext(http), { field: 'name', value: "O'Neil' or 1 eq 1" });
+    await organizations.search?.(callContext(http), { field: 'name', value: "O'Neil' or 1 eq 1" });
     expect(sent[0]?.query?.['$filter']).toBe("name eq 'O''Neil'' or 1 eq 1' and statecode eq 0");
   });
 
-  it('gives only the companies of exactly this domain, and asks nothing for an empty one', async () => {
+  it('gives only the organizations of exactly this domain, and asks nothing for an empty one', async () => {
     const at = (n: number, websiteurl: string) => ({ accountid: guid(n), name: 'Example', websiteurl });
     const { http, sent } = fakeHttp([{ value: [at(1, 'https://www.example.test/a'), at(2, 'my-example.test')] }]);
     const ctx = callContext(http);
-    const got = await companies.search?.(ctx, { field: 'domain', value: 'example.test' });
-    const empty = await companies.search?.(ctx, { field: 'domain', value: 'https://' });
+    const got = await organizations.search?.(ctx, { field: 'domain', value: 'example.test' });
+    const empty = await organizations.search?.(ctx, { field: 'domain', value: 'https://' });
     expect(got?.ok === true && got.value.items.map((each) => each.id)).toEqual([guid(1)]);
     expect(empty).toEqual({ ok: true, value: { items: [] } });
     expect(sent).toHaveLength(1);
@@ -181,7 +181,7 @@ describe('searches', () => {
   it('refuses a field the CRM is not searched by', async () => {
     const ctx = callContext(fakeHttp([]).http);
     const got = [
-      await companies.search?.(ctx, { field: 'phone', value: '1' }),
+      await organizations.search?.(ctx, { field: 'phone', value: '1' }),
       await contacts.search?.(ctx, { field: 'domain', value: 'x' }),
     ];
     expect(got.map(codeOf)).toEqual(['unsupported', 'unsupported']);
@@ -198,9 +198,9 @@ describe('amounts', () => {
   const budget = definition('new_budget', 'money');
   const write = async (input: JsonObject) => {
     const { http, sent } = fakeHttp([currencies, { accountid: id }, { accountid: id }]);
-    const got = await companies.create?.(
+    const got = await organizations.create?.(
       callContext(http, cacheOf(budget)),
-      CompanyCreate.parse({ name: 'Example Co', ...input }),
+      OrganizationCreate.parse({ name: 'Example Co', ...input }),
     );
     return { got, sent };
   };
@@ -226,7 +226,7 @@ describe('amounts', () => {
       { accountid: id, revenue: 5 },
     ]);
     const ctx = callContext(http, cacheOf());
-    const got = [await companies.get?.(ctx, id, {}), await companies.get?.(ctx, id, {})];
+    const got = [await organizations.get?.(ctx, id, {}), await organizations.get?.(ctx, id, {})];
     expect(got.map((each) => each?.ok === true && each.value.annualRevenue)).toEqual([
       { amount: '5', currency: 'USD' },
       { amount: '5', currency: 'EUR' },
@@ -235,7 +235,7 @@ describe('amounts', () => {
 });
 
 describe('custom fields that point to a record', () => {
-  const partner = definition('new_partner', 'reference', { referenceTo: ['company'] });
+  const partner = definition('new_partner', 'reference', { referenceTo: ['organization'] });
   const relationship = {
     ReferencingAttribute: 'new_partner',
     ReferencedEntity: 'account',
@@ -243,22 +243,22 @@ describe('custom fields that point to a record', () => {
   };
   const update = async (customFields: JsonObject, relationships: readonly JsonObject[]) => {
     const { http, sent } = fakeHttp([{ value: relationships }, null, { accountid: id }]);
-    const edit = { changes: CompanyUpdate.parse({ customFields }), options: {} };
-    return { got: await companies.update?.(callContext(http, cacheOf(partner)), id, edit), sent };
+    const edit = { changes: OrganizationUpdate.parse({ customFields }), options: {} };
+    return { got: await organizations.update?.(callContext(http, cacheOf(partner)), id, edit), sent };
   };
 
   it('are set and emptied through the relationship', async () => {
-    const set = await update({ new_partner: { type: 'reference', value: company } }, [relationship]);
+    const set = await update({ new_partner: { type: 'reference', value: organization } }, [relationship]);
     const emptied = await update({ new_partner: { type: 'clear' } }, [relationship]);
-    expect(bodyOf(set.sent[1])).toEqual({ 'new_Partner@odata.bind': `/accounts(${company.id})` });
+    expect(bodyOf(set.sent[1])).toEqual({ 'new_Partner@odata.bind': `/accounts(${organization.id})` });
     expect(bodyOf(emptied.sent[1])).toEqual({ new_Partner: null });
   });
 
   it('are refused when the account has no such relationship, and so is a key it does not know', async () => {
-    const missing = await update({ new_partner: { type: 'reference', value: company } }, []);
-    const unknown = await companies.create?.(
+    const missing = await update({ new_partner: { type: 'reference', value: organization } }, []);
+    const unknown = await organizations.create?.(
       callContext(fakeHttp([]).http, cacheOf(partner)),
-      CompanyCreate.parse({
+      OrganizationCreate.parse({
         name: 'Example Co',
         customFields: { new_other: { type: 'text', value: 'x' } },
       }),
@@ -291,13 +291,13 @@ describe('people', () => {
     expect(sent).toEqual([]);
   });
 
-  it('have no company when their parent is a contact, and no owner when a team owns them', async () => {
+  it('have no organization when their parent is a contact, and no owner when a team owns them', async () => {
     const note = '@Microsoft.Dynamics.CRM.lookuplogicalname';
     const parent = { _parentcustomerid_value: guid(3), [`_parentcustomerid_value${note}`]: 'contact' };
     const owner = { _ownerid_value: guid(4), [`_ownerid_value${note}`]: 'team' };
     const { http } = fakeHttp([{ contactid: id, statecode: 1, ...parent, ...owner }]);
     const got = await contacts.get?.(callContext(http), id, {});
-    expect(got?.ok === true && [got.value.companyId, got.value.ownerId, got.value.status]).toEqual([
+    expect(got?.ok === true && [got.value.organizationId, got.value.ownerId, got.value.status]).toEqual([
       undefined,
       undefined,
       'archived',
@@ -306,11 +306,11 @@ describe('people', () => {
 });
 
 describe('leads', () => {
-  it('get a topic, which the CRM requires, from the company or the name', async () => {
+  it('get a topic, which the CRM requires, from the organization or the name', async () => {
     const made = { leadid: id };
     const { http, sent } = fakeHttp([made, made, made, made]);
     const ctx = callContext(http);
-    await leads.create?.(ctx, { lastName: 'Example', companyName: 'Sample Inc' });
+    await leads.create?.(ctx, { lastName: 'Example', organizationName: 'Sample Inc' });
     await leads.create?.(ctx, { firstName: 'Cy', lastName: 'Example' });
     expect([sent[0], sent[2]].map((each) => bodyOf(each))).toMatchObject([
       { subject: 'Sample Inc' },
@@ -329,7 +329,7 @@ describe('activities', () => {
   const at = Instant.parse('2026-03-02T09:30:00Z');
 
   it('are about one record', async () => {
-    const links = [contact, company];
+    const links = [contact, organization];
     const got = [
       await tasks.create(ctx(), { subject: 'x', done: false, links }),
       await notes.create(ctx(), { body: 'x', links }),

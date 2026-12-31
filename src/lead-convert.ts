@@ -4,7 +4,8 @@
 // OpportunityCustomerId; it returns the records it made)
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/lead (parentcontactid and
 // parentaccountid; statuscode 3 is qualified)
-// An existing contact or company is set on the lead first. The name, date, owner and stage of the deal are set after.
+// An existing contact or organization is set on the lead first. The name, date, owner and stage of the deal are set
+// after.
 import type { JsonObject, LeadConvert, LeadConvertResult, RecordRef, RemoteId } from '@gimble/core';
 import { type CallContext, fail, type Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
@@ -26,14 +27,14 @@ const Made = z.looseObject({
   value: z.array(z.looseObject({ accountid: Id.nullish(), contactid: Id.nullish(), opportunityid: Id.nullish() })),
 });
 
-const existing = (target: LeadConvert['contact'] | LeadConvert['company']) =>
+const existing = (target: LeadConvert['contact'] | LeadConvert['organization']) =>
   target.mode === 'existing' ? target.id : undefined;
 
 /** Sets the existing records on the lead, when there are any. */
-async function prepare(ctx: CallContext, id: RemoteId, { contact, company }: LeadConvert): Promise<Outcome<void>> {
+async function prepare(ctx: CallContext, id: RemoteId, { contact, organization }: LeadConvert): Promise<Outcome<void>> {
   const body = joinParts([
     fieldLinkSent('contact.id', 'parentcontactid', { table: tables.contact, id: existing(contact) }),
-    fieldLinkSent('company.id', 'parentaccountid', { table: tables.company, id: existing(company) }),
+    fieldLinkSent('organization.id', 'parentaccountid', { table: tables.organization, id: existing(organization) }),
   ]);
   if (!body.ok) return body;
   if (Object.keys(body.value).length === 0) return { ok: true, value: undefined };
@@ -45,13 +46,13 @@ function idsOf(rows: z.infer<typeof Made>['value'], input: LeadConvert) {
   const deal = rows.find((row) => row.opportunityid)?.opportunityid ?? undefined;
   const others = rows.filter((row) => !row.opportunityid);
   const contact = others.find((row) => row.contactid)?.contactid ?? existing(input.contact);
-  const company = others.find((row) => row.accountid && !row.contactid)?.accountid ?? existing(input.company);
-  return { contact, company, deal };
+  const organization = others.find((row) => row.accountid && !row.contactid)?.accountid ?? existing(input.organization);
+  return { contact, organization, deal };
 }
 
 async function qualify(ctx: CallContext, id: RemoteId, input: LeadConvert) {
   const body: JsonObject = {
-    CreateAccount: input.company.mode === 'create',
+    CreateAccount: input.organization.mode === 'create',
     CreateContact: input.contact.mode === 'create',
     CreateOpportunity: input.deal !== undefined,
     Status: qualified,
@@ -75,7 +76,7 @@ async function assign(ctx: CallContext, made: readonly RecordRef[], ownerId: Rem
   const body = ownerSent(ownerId);
   if (!body.ok) return body;
   for (const { objectType, id } of made) {
-    const { set } = objectType === 'contact' ? tables.contact : tables.company;
+    const { set } = objectType === 'contact' ? tables.contact : tables.organization;
     const done = await patch(request(ctx, operation, `${set}(${id})`), ctx, { body: body.value });
     if (!done.ok) return done;
   }
@@ -85,12 +86,12 @@ async function assign(ctx: CallContext, made: readonly RecordRef[], ownerId: Rem
 type Ids = ReturnType<typeof idsOf>;
 
 /** The records the vendor made, without the ones that existed. */
-const madeOf = ({ contact, company, deal }: Ids, input: LeadConvert): readonly RecordRef[] => [
+const madeOf = ({ contact, organization, deal }: Ids, input: LeadConvert): readonly RecordRef[] => [
   ...(contact !== undefined && input.contact.mode === 'create'
     ? [{ objectType: 'contact', id: contact } as const]
     : []),
-  ...(company !== undefined && input.company.mode === 'create'
-    ? [{ objectType: 'company', id: company } as const]
+  ...(organization !== undefined && input.organization.mode === 'create'
+    ? [{ objectType: 'organization', id: organization } as const]
     : []),
   ...(deal === undefined ? [] : [{ objectType: 'deal', id: deal } as const]),
 ];
@@ -112,11 +113,14 @@ export async function convertLead(
   if (!ready.ok) return ready;
   const done = await qualify(ctx, id, input);
   if (!done.ok) return done;
-  const { contact, company, deal } = done.value;
+  const { contact, organization, deal } = done.value;
   const partial = madeOf(done.value, input);
   if (contact === undefined)
     return fail('response_invalid', 'The CRM did not name the contact of this lead.', { partial });
   const finished = await finish(ctx, done.value, input);
   if (!finished.ok) return { ...finished, error: { ...finished.error, partial } };
-  return { ok: true, value: { contactId: contact, ...entry('companyId', company), ...entry('dealId', deal) } };
+  return {
+    ok: true,
+    value: { contactId: contact, ...entry('organizationId', organization), ...entry('dealId', deal) },
+  };
 }
