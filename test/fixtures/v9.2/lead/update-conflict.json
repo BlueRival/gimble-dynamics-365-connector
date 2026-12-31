@@ -4,7 +4,7 @@
   "input": {
     "id": "00000000-0000-4000-8000-000000000030",
     "changes": {
-      "leadStatus": "2"
+      "title": "Buyer"
     },
     "options": {
       "expectedVersion": "W/\"1000\""

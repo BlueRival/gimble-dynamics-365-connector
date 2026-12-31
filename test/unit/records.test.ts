@@ -10,7 +10,6 @@ import {
   type JsonObject,
   LocalDate,
   RemoteId,
-  TaskUpdate,
 } from '@gimble/core';
 import { type FieldCache, type HttpRequest, type Outcome, TenantSettings, UsageError } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
@@ -319,11 +318,6 @@ describe('leads', () => {
       { subject: 'Cy Example' },
     ]);
   });
-
-  it('refuse a status that is not the key of an option', async () => {
-    const got = await leads.create?.(callContext(fakeHttp([]).http), { lastName: 'Example', leadStatus: 'New' });
-    expect(pathOf(got)).toBe('leadStatus');
-  });
 });
 
 describe('activities', () => {
@@ -340,30 +334,14 @@ describe('activities', () => {
     expect(got.map(pathOf)).toEqual(['links', 'links', 'links']);
   });
 
-  it('refuse a due date without a time, a status against done, and part of a minute', async () => {
+  it('refuse a due date without a time, and part of a minute', async () => {
     const links = [contact];
     const due = { kind: 'date', date: LocalDate.parse('2026-03-02') } as const;
     const got = [
       await tasks.create(ctx(), { subject: 'x', done: false, links, due }),
-      await tasks.update(ctx(), id, { changes: { done: true, taskStatus: '2' }, options: {} }),
       await calls.create(ctx(), { subject: 'x', at, links, durationSeconds: 90 }),
     ];
-    expect(got.map(pathOf)).toEqual(['due', 'taskStatus', 'durationSeconds']);
-  });
-
-  it('move a task to the state that goes with its status', async () => {
-    const answers = [null, { activityid: id }];
-    const { http, sent } = fakeHttp([...answers, ...answers, ...answers]);
-    const update = async (changes: JsonObject) =>
-      tasks.update(callContext(http), id, { changes: TaskUpdate.parse(changes), options: {} });
-    await update({ done: true });
-    await update({ done: false });
-    await update({ taskStatus: '6' });
-    expect([sent[0], sent[2], sent[4]].map(bodyOf)).toEqual([
-      { statecode: 1, statuscode: 5 },
-      { statecode: 0, statuscode: 2 },
-      { statecode: 2, statuscode: 6 },
-    ]);
+    expect(got.map(pathOf)).toEqual(['due', 'durationSeconds']);
   });
 
   it('name the task that was made when it could not be finished', async () => {

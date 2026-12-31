@@ -29,7 +29,10 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     written with `parentcustomerid_account@odata.bind`.
   - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, organization and deal ids come from
     `parentcontactid`, `parentaccountid` and `qualifyingopportunityid`. A disqualified lead is archived. The required
-    `subject` of a new lead is its organization name, else its own name, unless `customFields` gives it.
+    `subject` of a new lead is its organization name, else its own name, unless `customFields` gives it. `leadStatus` is
+    `statuscode`, sent with its state as for a call. A new lead takes an open status only, so one with another is made
+    first and changed after. Qualified set this way is `204` and makes no contact, account or opportunity (seen in a
+    trial environment, 2026-12-31).
   - lead convert: declared, the `QualifyLead` action (`CreateAccount`, `CreateContact`, `CreateOpportunity` from
     `create` and `deal`). An `existing` contact or organization is first set on the lead. The name, stage, close date and
     owner of the deal, and the owner of the new contact and organization, are written after the action, with `partial` on
@@ -75,7 +78,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - activity links: one record, through `regardingobjectid_<table>_<activity>`. For calls and meetings, the contact
     parties also fill the contact links on reading.
   - task: `due` is an instant (`scheduledend`). A state cannot be set on create, so a task that starts done is created
-    and then closed, with `partial` on failure. call: created open, since the vendor refuses any other state on
+    and then closed, with `partial` on failure. A `taskStatus` is sent with its state, as for a call, and has to fit
+    `done`: only a completed task is done. call: created open, since the vendor refuses any other state on
     create, then brought to its `outcome`, which is `statuscode`. The vendor wants the state of a status beside it
     (`400`, `0x80048408`), so a write of an outcome first reads the state from the options of the column, which costs one
     request and also covers the statuses an administrator added. A call that has ended can still be changed. `at` is

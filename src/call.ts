@@ -6,14 +6,15 @@
 import type { Call, CallCreate, CallUpdate } from '@gimble/core';
 import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/core/connector';
 import { common, kept, maxLinks, readWrite, required, unreadable } from './features.js';
-import { afterMaking } from './making.js';
-import { type CallWrite, callOf, callSent } from './map/call.js';
+import { makeThenEnd } from './making.js';
+import { callOf, callSent } from './map/call.js';
+import type { Stated } from './map/record.js';
 import { editOf, recordHandlers } from './records.js';
-import { stateOf } from './status.js';
+import { withState } from './status.js';
 import { tables } from './tables.js';
 import { partiesOf } from './vendor/party.js';
 
-const handlers = recordHandlers<Call, CallWrite>({
+const handlers = recordHandlers<Call, Stated<CallUpdate>>({
   objectType: 'call',
   read: callOf,
   sent: callSent,
@@ -22,21 +23,13 @@ const handlers = recordHandlers<Call, CallWrite>({
 });
 
 /** Adds to a write the state that goes with the outcome it names. */
-async function ending(ctx: CallContext, operation: string, changes: CallUpdate): Promise<Outcome<CallWrite>> {
-  const { outcome: status } = changes;
-  if (status === undefined) return { ok: true, value: changes };
-  const state = await stateOf(ctx, operation, { table: tables.call, field: 'outcome', status });
-  return state.ok ? { ok: true, value: { ...changes, state: state.value } } : state;
-}
+const ending = (ctx: CallContext, operation: string, changes: CallUpdate) =>
+  withState(ctx, operation, { table: tables.call, field: 'outcome', status: changes.outcome, changes });
 
 async function create(ctx: CallContext, { outcome, ...open }: CallCreate): Promise<Outcome<Call>> {
   if (outcome === undefined) return handlers.create(ctx, open);
-  const changes = await ending(ctx, 'call.create', { outcome });
-  if (!changes.ok) return changes;
-  const made = await handlers.insert(ctx, open);
-  if (!made.ok) return made;
-  const ended = await handlers.update(ctx, made.value, { changes: changes.value, clear: [] });
-  return afterMaking(ended, 'call', made.value);
+  const after = await ending(ctx, 'call.create', { outcome });
+  return after.ok ? makeThenEnd(ctx, { objectType: 'call', handlers, open, after: after.value }) : after;
 }
 
 export const calls = {

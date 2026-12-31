@@ -141,9 +141,12 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
 - The stage of a deal: moving a deal goes through every stage on the way, one request each, as Microsoft requires. A deal
   that is won or lost is opened again when it is moved to an open stage, or ended the other way. Reading deals takes up to three requests more for each
   page, and one more for each flow, and a page holds at most 200 deals.
+- The status of a lead can be any that the account has, and brings the lead into the state it belongs to: Lost
+  disqualifies the lead, and New opens it again. Qualified marks the lead as converted and makes no contact, organization
+  or deal. To make those, convert the lead.
 - Tasks, calls and meetings (appointments): list, get, create, update and delete. Each is linked to one organization, contact,
   deal or lead. The contacts on a call or a meeting are also in its links when it is read.
-  - A task's due date has a time. A task that is done has the status Completed.
+  - A task's due date has a time. A task that is done without a named status gets the status Completed.
   - The length of a call is written in whole minutes. The `outcome` of a call is its status: Open, Made, Canceled or
     Received, and any that an administrator added. A call without an outcome is left open.
   - The attendees of a meeting are contacts, leads, users or organizations. Each one that is written becomes a required

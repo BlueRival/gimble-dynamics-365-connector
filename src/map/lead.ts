@@ -28,6 +28,7 @@ import {
   linkedId,
   optionAt,
   optionSent,
+  type Stated,
   text,
   type View,
 } from './record.js';
@@ -91,13 +92,14 @@ export function leadOf(record: Row, view: View): Lead {
 }
 
 /** The lead columns to send for a create or an update of a lead. The fields to clear are emptied first. */
-export function leadSent(changes: LeadUpdate, view: View, clear: readonly string[]): Outcome<JsonObject> {
+export function leadSent(changes: Stated<LeadUpdate>, view: View, clear: readonly string[]): Outcome<JsonObject> {
   const plain = {
     ...entry('firstname', changes.firstName),
     ...entry('lastname', changes.lastName),
     ...entry('jobtitle', changes.title),
     ...entry('companyname', changes.organizationName),
     ...entry('websiteurl', changes.website),
+    ...entry('statecode', changes.state),
   };
   return joinParts([
     { ok: true, value: clearedSent(leadUnified, clear) },
