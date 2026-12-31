@@ -13,7 +13,7 @@ import { linkSent } from './links.js';
 import { refOf } from './party.js';
 import { invalid, linkedId, linkedType, type Part } from './record.js';
 
-const linkable: ReadonlySet<ObjectType> = new Set(['company', 'contact', 'deal', 'lead']);
+const linkable: ReadonlySet<ObjectType> = new Set(['organization', 'contact', 'deal', 'lead']);
 
 /** The record a column points to, when it is of a unified object an activity can be about. */
 export function linksOf(record: Row, column: 'regardingobjectid' | 'objectid') {
@@ -36,10 +36,10 @@ export function linksWith(record: Row, parties: readonly Party[]) {
 export function linksSent(links: readonly RecordRef[] | undefined, nameOf: (table: string) => string): Part {
   if (links === undefined) return { ok: true, value: {} };
   const [link, ...more] = links;
-  if (link === undefined) return { ok: true, value: { [nameOf(tables.company.name)]: null } };
+  if (link === undefined) return { ok: true, value: { [nameOf(tables.organization.name)]: null } };
   const table = linkable.has(link.objectType) ? tableOf(link.objectType) : undefined;
   if (more.length > 0 || table === undefined) {
-    return invalid('links', 'This is about one record. Send one company, contact, deal or lead.');
+    return invalid('links', 'This is about one record. Send one organization, contact, deal or lead.');
   }
   return linkSent('links', nameOf(table.name), { table, id: link.id });
 }

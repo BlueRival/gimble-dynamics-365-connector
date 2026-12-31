@@ -45,13 +45,13 @@ export const leadUnified: UnifiedFields = {
   firstname: 'firstName',
   lastname: 'lastName',
   jobtitle: 'title',
-  companyname: 'companyName',
+  companyname: 'organizationName',
   websiteurl: 'website',
   leadsourcecode: 'source',
   statuscode: 'leadStatus',
   statecode: 'status',
   parentcontactid: 'convertedContactId',
-  parentaccountid: 'convertedCompanyId',
+  parentaccountid: 'convertedOrganizationId',
   qualifyingopportunityid: 'convertedDealId',
   ...emailsUnified,
   ...pointsUnified(points),
@@ -65,7 +65,7 @@ function conversionOf(record: Row) {
   return {
     converted: true,
     ...entry('convertedContactId', linkedId(record, 'parentcontactid')),
-    ...entry('convertedCompanyId', linkedId(record, 'parentaccountid')),
+    ...entry('convertedOrganizationId', linkedId(record, 'parentaccountid')),
     ...entry('convertedDealId', linkedId(record, 'qualifyingopportunityid')),
   };
 }
@@ -78,7 +78,7 @@ export function leadOf(record: Row, view: View): Lead {
     ...entry('firstName', text(record, 'firstname')),
     ...entry('lastName', text(record, 'lastname')),
     ...entry('title', text(record, 'jobtitle')),
-    ...entry('companyName', text(record, 'companyname')),
+    ...entry('organizationName', text(record, 'companyname')),
     ...entry('website', text(record, 'websiteurl')),
     ...entry('source', optionAt(record, 'leadsourcecode')),
     ...entry('leadStatus', optionAt(record, 'statuscode')),
@@ -96,7 +96,7 @@ export function leadSent(changes: LeadUpdate, view: View, clear: readonly string
     ...entry('firstname', changes.firstName),
     ...entry('lastname', changes.lastName),
     ...entry('jobtitle', changes.title),
-    ...entry('companyname', changes.companyName),
+    ...entry('companyname', changes.organizationName),
     ...entry('websiteurl', changes.website),
   };
   return joinParts([

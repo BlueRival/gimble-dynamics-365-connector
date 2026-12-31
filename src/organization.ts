@@ -1,8 +1,8 @@
-// Accounts as unified companies. Written from:
+// Accounts as unified organizations. Written from:
 // reference/entities/account
 // webapi/query/filter-rows (text comparisons ignore case; contains)
 // Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
-import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/core';
+import type { Organization, OrganizationCreate, OrganizationUpdate, Page, SearchQuery } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -12,14 +12,14 @@ import {
   type ObjectHandler,
   type Outcome,
 } from '@gimble/core/connector';
-import { common, kept, readOnly, readWrite, required } from './features.js';
-import { accountSent, companyOf } from './map/company.js';
+import { common, kept, createOnly, readOnly, readWrite, required } from './features.js';
+import { accountSent, organizationOf } from './map/organization.js';
 import { quoted } from './query.js';
 import { editOf, recordHandlers } from './records.js';
 
-const handlers = recordHandlers<Company, CompanyUpdate>({
-  objectType: 'company',
-  read: companyOf,
+const handlers = recordHandlers<Organization, OrganizationUpdate>({
+  objectType: 'organization',
+  read: organizationOf,
   sent: accountSent,
   columns: ['statecode'],
   active: 'statecode eq 0',
@@ -29,17 +29,17 @@ const handlers = recordHandlers<Company, CompanyUpdate>({
 function matchOf({ field, value }: SearchQuery) {
   if (field === 'name') {
     const name = normalizeName(value);
-    const same = (company: Company) => normalizeName(company.name) === name;
+    const same = (organization: Organization) => normalizeName(organization.name) === name;
     return { condition: `name eq ${quoted(value.trim())}`, same };
   }
   const domain = normalizeDomain(value);
-  const same = (company: Company) => company.domain === domain;
+  const same = (organization: Organization) => organization.domain === domain;
   return { condition: `contains(websiteurl,${quoted(domain)})`, same };
 }
 
-async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Company>>> {
+async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Organization>>> {
   if (query.field !== 'name' && query.field !== 'domain') {
-    return fail('unsupported', 'This CRM searches companies by name or domain only.');
+    return fail('unsupported', 'This CRM searches organizations by name or domain only.');
   }
   if (query.field === 'domain' && normalizeDomain(query.value) === '') return { ok: true, value: { items: [] } };
   const { condition, same } = matchOf(query);
@@ -48,7 +48,7 @@ async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Pag
   return page.ok ? { ok: true, value: { ...page.value, items: page.value.items.filter(same) } } : page;
 }
 
-export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
+export const organizations: ObjectHandler<Organization, OrganizationCreate, OrganizationUpdate> = {
   list: handlers.list,
   get: handlers.get,
   create: handlers.create,
@@ -57,12 +57,14 @@ export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
   search,
 };
 
-export const companyFeatures: FeatureOf<'company'> = {
+export const organizationFeatures: FeatureOf<'organization'> = {
+  types: [{ key: 'company', label: 'Company' }],
   ...common,
   searchFields: ['domain', 'name'],
   searchConsistency: 'immediate',
   customFields: true,
   fields: {
+    type: createOnly,
     name: required,
     domain: { ...readWrite, writtenThrough: 'website' },
     website: readWrite,
@@ -74,7 +76,7 @@ export const companyFeatures: FeatureOf<'company'> = {
     status: readOnly,
     phones: readWrite,
     addresses: readWrite,
-    parentCompanyId: readWrite,
+    parentOrganizationId: readWrite,
     ownerId: kept,
   },
 };

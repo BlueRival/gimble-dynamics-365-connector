@@ -37,8 +37,8 @@ const points: Points = {
   phones: { work: 'telephone1', mobile: 'mobilephone', home: 'telephone2', fax: 'fax' },
   addresses: { mailing: 'address1', other: 'address2' },
 };
-const companyLink = 'parentcustomerid_account';
-const links: readonly Relationship[] = [{ column: 'parentcustomerid', table: 'account', name: companyLink }];
+const organizationLink = 'parentcustomerid_account';
+const links: readonly Relationship[] = [{ column: 'parentcustomerid', table: 'account', name: organizationLink }];
 
 export const contactUnified: UnifiedFields = {
   ...baseUnified,
@@ -47,7 +47,7 @@ export const contactUnified: UnifiedFields = {
   firstname: 'firstName',
   lastname: 'lastName',
   jobtitle: 'title',
-  parentcustomerid: 'companyId',
+  parentcustomerid: 'organizationId',
   birthdate: 'birthday',
   statecode: 'status',
   ...emailsUnified,
@@ -56,14 +56,14 @@ export const contactUnified: UnifiedFields = {
 
 /** The unified contact of a contact. A deactivated or merged contact is archived. */
 export function contactOf(record: Row, view: View): Contact {
-  const company = linkedType(record, 'parentcustomerid') === 'company';
+  const organization = linkedType(record, 'parentcustomerid') === 'organization';
   return Contact.parse({
     ...baseOf(record, view),
     name: text(record, 'fullname') ?? text(record, 'lastname') ?? record.id,
     ...entry('firstName', text(record, 'firstname')),
     ...entry('lastName', text(record, 'lastname')),
     ...entry('title', text(record, 'jobtitle')),
-    ...entry('companyId', company ? linkedId(record, 'parentcustomerid') : undefined),
+    ...entry('organizationId', organization ? linkedId(record, 'parentcustomerid') : undefined),
     ...entry('birthday', dateOf(text(record, 'birthdate'))),
     emails: emailsOf(record),
     phones: phonesOf(record, points),
@@ -83,7 +83,7 @@ export function contactSent(changes: ContactUpdate, view: View, clear: readonly 
   return joinParts([
     { ok: true, value: clearedSent(contactUnified, clear, links) },
     { ok: true, value: plain },
-    fieldLinkSent('companyId', companyLink, { table: tables.company, id: changes.companyId }),
+    fieldLinkSent('organizationId', organizationLink, { table: tables.organization, id: changes.organizationId }),
     ownerSent(changes.ownerId),
     emailsSent(changes.emails),
     phonesSent(changes.phones, points),

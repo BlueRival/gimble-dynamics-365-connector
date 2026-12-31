@@ -7,7 +7,7 @@
       "contact": {
         "mode": "create"
       },
-      "company": {
+      "organization": {
         "mode": "create"
       }
     }

@@ -575,7 +575,7 @@
       "readOnly": false,
       "unifiedField": "links",
       "referenceTo": [
-        "company",
+        "organization",
         "contact",
         "lead",
         "deal"

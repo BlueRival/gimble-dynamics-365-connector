@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { namespace } from './api.js';
 import { classify } from './classify.js';
 import { appointmentUnified, phonecallUnified, taskUnified } from './map/activity.js';
-import { accountUnified } from './map/company.js';
+import { accountUnified } from './map/organization.js';
 import { contactUnified } from './map/contact.js';
 import { opportunityUnified } from './map/deal.js';
 import { definitionOf, isField } from './map/fields.js';
@@ -19,7 +19,7 @@ import { tables } from './tables.js';
 import { type Column, Columns } from './vendor/field.js';
 
 const sources = {
-  company: accountUnified,
+  organization: accountUnified,
   contact: contactUnified,
   lead: leadUnified,
   deal: opportunityUnified,

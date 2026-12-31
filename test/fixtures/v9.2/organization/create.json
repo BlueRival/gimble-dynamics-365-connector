@@ -2,12 +2,13 @@
   "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/create-table-row",
   "operation": "create",
   "input": {
+    "type": "company",
     "name": "Example Co",
     "website": "https://www.example.test",
     "industry": "1",
     "description": "An example company",
     "employeeCount": 50,
-    "parentCompanyId": "00000000-0000-4000-8000-000000000011",
+    "parentOrganizationId": "00000000-0000-4000-8000-000000000011",
     "addresses": [
       {
         "kind": "billing",

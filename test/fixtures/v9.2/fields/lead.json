@@ -1439,7 +1439,7 @@
       "custom": false,
       "required": false,
       "readOnly": false,
-      "unifiedField": "companyName",
+      "unifiedField": "organizationName",
       "maxLength": 100
     },
     {
@@ -1534,9 +1534,9 @@
       "custom": false,
       "required": false,
       "readOnly": false,
-      "unifiedField": "convertedCompanyId",
+      "unifiedField": "convertedOrganizationId",
       "referenceTo": [
-        "company"
+        "organization"
       ]
     },
     {

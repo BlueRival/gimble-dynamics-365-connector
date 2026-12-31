@@ -6,7 +6,7 @@
 /** The most links of each kind an activity has: one, of one kind. */
 export const maxLinks = {
   contact: 1,
-  company: 1,
+  organization: 1,
   deal: 1,
   lead: 1,
   user: 0,

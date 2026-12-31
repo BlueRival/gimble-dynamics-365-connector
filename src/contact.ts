@@ -36,7 +36,7 @@ export const contactFeatures: FeatureOf<'contact'> = {
     lastName: required,
     title: readWrite,
     ownerId: kept,
-    companyId: readWrite,
+    organizationId: readWrite,
     birthday: readWrite,
     emails: readWrite,
     phones: readWrite,

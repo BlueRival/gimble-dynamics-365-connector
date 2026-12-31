@@ -121,25 +121,26 @@ Microsoft asks and tries again. The option `limits` replaces both limits.
 ## Objects
 
 - Users: list, get and search by exact email address (active users only), read only. A disabled user is an archived user. Users that stand for an application are left out.
-- Companies (accounts): list, get, create, update, delete, and search by exact name or by domain.
+- The `type` of every organization is `company`.
+- Organizations (accounts): list, get, create, update, delete, and search by exact name or by domain.
   The domain is that of the website, and a domain that is written becomes the website: Dynamics 365 has one field for
   both.
 - Contacts: the same operations, with search by exact email, phone or full name. A last name is required. A contact holds three
   email addresses and one phone number of each kind.
 - Leads: the same as contacts, and convert. A disqualified lead is an archived one. Microsoft requires a topic on a lead;
-  a new lead gets its company name as topic, or else its own name, unless `customFields.subject` gives one.
+  a new lead gets its organization name as topic, or else its own name, unless `customFields.subject` gives one.
 - Deals (opportunities): list, get, create, update, delete, and search by exact name. A deal links to one contact.
 - Pipelines: list and get, read only. Each business process flow that a deal can be in is one pipeline, with two more
   stages to win and to lose a deal. Deals that are in no flow are in the pipeline `default`.
 - The stage of a deal: moving a deal goes through every stage on the way, one request each, as Microsoft requires. A deal
   that is won or lost cannot be moved; that returns `unsupported`. Reading deals takes up to three requests more for each
   page, and one more for each flow, and a page holds at most 200 deals.
-- Tasks, calls and meetings (appointments): list, get, create, update and delete. Each is linked to one company, contact,
+- Tasks, calls and meetings (appointments): list, get, create, update and delete. Each is linked to one organization, contact,
   deal or lead. The contacts on a call or a meeting are also in its links when it is read.
   - A task's due date has a time. A task that is done has the status Completed.
   - The length of a call is written in whole minutes. A call stays open in Dynamics 365 after it is written, because
     Microsoft does not allow changes to a completed one.
-  - The attendees of a meeting are set when it is created, as contacts, leads, users or companies.
+  - The attendees of a meeting are set when it is created, as contacts, leads, users or organizations.
 - Notes: list, get, create, update and delete. A note belongs to one record, which cannot change.
 - Emails: list and get, read only.
 - Every other column, standard or custom, is in `customFields`. A lookup can be written when it points to one kind of
@@ -155,7 +156,7 @@ These are inferred from the documentation, or are not stated in it, and no call 
 - The order of the stages of a flow. They are put in the order of their categories.
 - The address of the call that gives the path of a deal through its flow, and the order of the stages in its answer.
 - Whether the flows that come with Dynamics 365 Sales link to the deal under the name `opportunityid`.
-- The answer to a lead conversion, and whether a converted lead names its contact, company and deal.
+- The answer to a lead conversion, and whether a converted lead names its contact, organization and deal.
 - How attendees are written, and how the times of an all-day meeting are kept.
 - Whether the table a lookup points to is named for a lookup with only one possible table.
 - The status of the answer to a duplicate, and to a change of a record that is closed.

@@ -30,7 +30,7 @@ const dayMs = 24 * 60 * 60 * 1000;
 const partyColumn = 'appointment_activity_parties';
 const requiredAttendee = 5;
 const attendeeTypes: ReadonlySet<number> = new Set([requiredAttendee, 6]);
-const refTypes: ReadonlySet<string> = new Set(['contact', 'lead', 'user', 'company']);
+const refTypes: ReadonlySet<string> = new Set(['contact', 'lead', 'user', 'organization']);
 
 const attendeeOf = (party: Party) => ({
   ...entry('email', party.addressused ?? undefined),
@@ -81,7 +81,7 @@ function partySent({ ref }: MeetingAttendee, index: number): Part {
   const path = `attendees.${String(index)}`;
   const table = ref === undefined || !refTypes.has(ref.objectType) ? undefined : tableOf(ref.objectType);
   if (ref === undefined || table === undefined) {
-    return invalid(path, 'This CRM keeps attendees that are records. Give the contact, lead, user or company.');
+    return invalid(path, 'This CRM keeps attendees that are records. Give the contact, lead, user or organization.');
   }
   return linkSent(path, `partyid_${table.name}`, { table, id: ref.id });
 }
