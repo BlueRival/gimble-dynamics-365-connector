@@ -14,7 +14,7 @@ import {
 import { closingsOf } from './deal-closing.js';
 import { afterMaking } from './making.js';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
-import { type Asked, bring, type Goal, goalOf, placesOf } from './flow.js';
+import { type Asked, bring, type Goal, goalOf, placeForNew, placesOf } from './flow.js';
 import { closingColumn, dealOf, dealSent, outcomeOf, placeColumn } from './map/deal.js';
 import { noFlow } from './map/pipeline.js';
 import { numberAt, type View } from './map/record.js';
@@ -76,9 +76,15 @@ export async function placed(
   return goal.value === undefined ? { ok: true, value: undefined } : bring(ctx, operation, { id, goal: goal.value });
 }
 
+/** What a create asks about the place of the deal, refused when a new deal cannot have it. */
+async function askedForNew(ctx: CallContext, input: DealCreate): Promise<Outcome<Goal | undefined>> {
+  const place = await asked(ctx, 'deal.create', input);
+  return place.ok && place.value !== undefined ? placeForNew(place.value) : place;
+}
+
 /** Makes a deal at its place, and gives its id. The place is checked first, so that a wrong one makes no deal. */
 async function make(ctx: CallContext, input: DealCreate): Promise<Outcome<RemoteId>> {
-  const place = await asked(ctx, 'deal.create', input);
+  const place = await askedForNew(ctx, input);
   if (!place.ok) return place;
   const { value: goal } = place;
   const flow = goal === undefined || goal.pipelineId === noFlow ? {} : { flow: goal.pipelineId };

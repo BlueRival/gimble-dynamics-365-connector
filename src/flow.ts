@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { namespace } from './api.js';
 import { classify } from './classify.js';
 import type { Place } from './map/deal.js';
-import { endStage, noFlow, outsidePlace } from './map/pipeline.js';
+import { endStage, noFlow, outsidePlace, stagesIn } from './map/pipeline.js';
 import { invalid } from './map/record.js';
 import { type Flows, readFlows } from './pipeline.js';
 import { quoted, request, selectAll, sending } from './query.js';
@@ -123,13 +123,25 @@ export type Goal =
       readonly stageId: RemoteId | undefined;
       readonly flows: Flows;
     }
-  | { readonly kind: 'won' | 'lost'; readonly pipelineId: RemoteId };
+  | { readonly kind: 'won' | 'lost'; readonly pipelineId: RemoteId; readonly flows: Flows };
 
 const strange = () => invalid('stageId', 'This CRM account has no such stage in this pipeline. Read the pipelines.');
 
-function endOf(pipelineId: RemoteId, stageId: RemoteId | undefined): Goal | undefined {
-  if (stageId === endStage('won', pipelineId)) return { kind: 'won', pipelineId };
-  return stageId === endStage('lost', pipelineId) ? { kind: 'lost', pipelineId } : undefined;
+const startsWithLead = ({ primaryentity }: Flow) => primaryentity === 'lead';
+
+/** Each row of a flow that starts with a lead needs its lead, so no other deal can be in that flow. */
+const leadsOnly = () =>
+  invalid('pipelineId', 'A deal gets into this pipeline when its lead is converted. Choose another pipeline.');
+
+/** Refuses a place that a new deal cannot have. */
+export const placeForNew = (goal: Goal): Outcome<Goal> =>
+  goal.flows.flows.some((flow) => flow.workflowid === goal.pipelineId && startsWithLead(flow))
+    ? leadsOnly()
+    : { ok: true, value: goal };
+
+function endOf(pipelineId: RemoteId, stageId: RemoteId | undefined, flows: Flows): Goal | undefined {
+  if (stageId === endStage('won', pipelineId)) return { kind: 'won', pipelineId, flows };
+  return stageId === endStage('lost', pipelineId) ? { kind: 'lost', pipelineId, flows } : undefined;
 }
 
 /** The stage a write asks for, in one of the pipelines it can mean. */
@@ -154,7 +166,7 @@ export async function goalOf(ctx: CallContext, operation: string, asked: Asked):
     return invalid('pipelineId', 'This CRM account has no such pipeline. Read the pipelines.');
   }
   const candidates = pipelineId === undefined ? known : [pipelineId];
-  const end = candidates.map((id) => endOf(id, stageId)).find((each) => each !== undefined);
+  const end = candidates.map((id) => endOf(id, stageId, read.value)).find((each) => each !== undefined);
   return end === undefined ? stageGoal(asked, candidates, read.value) : { ok: true, value: end };
 }
 
@@ -221,7 +233,8 @@ async function enter(
   if (!found.ok) return found;
   const own = latest(found.value);
   if (own !== undefined) return { ok: true, value: own.instance };
-  const first = flows.stages.find((stage) => stage._processid_value === tracked.flow.workflowid);
+  if (startsWithLead(tracked.flow)) return leadsOnly();
+  const [first] = stagesIn(tracked.flow, flows.stages);
   const body = {
     [`${tracked.deal}@odata.bind`]: `/opportunities(${id})`,
     'activestageid@odata.bind': `/processstages(${first?.processstageid ?? ''})`,

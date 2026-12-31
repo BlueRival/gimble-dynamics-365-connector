@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.1 - 2026-12-31
+
+- Deals: a pipeline that starts with a lead refuses deals that did not come from one, and a deal enters a pipeline at its first stage.
+
 ## 0.1.0 - 2026-12-31
 
 - `companies` are now `organizations`, and every name with company in it follows, such as `organizationId`.

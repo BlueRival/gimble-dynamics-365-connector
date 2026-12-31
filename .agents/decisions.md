@@ -52,6 +52,9 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     for each stage. A won stage calls `WinOpportunity`, a lost stage `LoseOpportunity` with the default lost status
     (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor: moving
     one is `unsupported` in version 1.
+  - pipelines that start with a lead: each row of such a flow needs its lead (`400`, `0x80040216`), and a deal created
+    with its `processid` is in no flow, though the vendor answers `204` (both seen in a trial environment, 2026-12-31).
+    So a deal gets into one only by converting a lead; a create or a move that names one is `validation_failed`.
   - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only;
     `body` is the text of `description`, which holds HTML. note:
     `annotations`, linked by `objectid`; attachment content is not read in version 1 (files come later).
